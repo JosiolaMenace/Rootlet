@@ -8,7 +8,7 @@
 
 Il n'y a rien à installer et aucun terminal à ouvrir.
 
-1. Téléchargez **`Rootlet.html`** depuis la page *Releases* du dépôt (ou depuis le dossier [`dist/`](dist/Rootlet.html)).
+1. Téléchargez **`Rootlet.html`** depuis la [dernière version](../../releases/latest) (ou depuis le dossier [`dist/`](dist/Rootlet.html)).
 2. Double-cliquez dessus : l'application s'ouvre dans votre navigateur (Chrome, Edge, Firefox, Safari).
 3. C'est tout. Vos arbres sont enregistrés automatiquement dans ce navigateur, sur cet ordinateur.
 
@@ -91,3 +91,7 @@ Organisation du code : TypeScript et [Preact](https://preactjs.com), avec esbuil
 - `src/views` : mises en page des arbres, rendu canvas, éventail
 - `src/charts` : graphiques SVG imprimables
 - `src/ui` : interface
+
+### Publier une nouvelle version
+
+Augmentez le champ `version` de `package.json` (par exemple `1.0.1`), puis envoyez le code sur `main`. GitHub Actions crée alors la release `v1.0.1` avec `Rootlet.html` en pièce jointe, et utilise `RELEASE_NOTES.md` comme description.

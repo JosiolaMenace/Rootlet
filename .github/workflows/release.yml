@@ -31,7 +31,23 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist/web
-      - name: Attach Rootlet.html to the release
+      - name: Detect a new version
+        id: ver
+        if: github.ref == 'refs/heads/main'
+        run: |
+          V="v$(node -p "require('./package.json').version")"
+          echo "tag=$V" >> "$GITHUB_OUTPUT"
+          if git ls-remote --exit-code --tags origin "refs/tags/$V" >/dev/null; then echo "new=false" >> "$GITHUB_OUTPUT"; else echo "new=true" >> "$GITHUB_OUTPUT"; fi
+      - name: Publish the release (new version in package.json)
+        if: steps.ver.outputs.new == 'true'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.ver.outputs.tag }}
+          target_commitish: ${{ github.sha }}
+          name: Rootlet ${{ steps.ver.outputs.tag }}
+          body_path: RELEASE_NOTES.md
+          files: dist/Rootlet.html
+      - name: Attach Rootlet.html to a tagged release
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
