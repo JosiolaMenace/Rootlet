@@ -9,7 +9,7 @@ import { generateTree } from './model/sample';
 import { onSettings } from './model/settings';
 import * as desk from './desktop';
 
-export type View = 'family' | 'pedigree' | 'descendants' | 'fan' | 'list' | 'charts' | 'tools';
+export type View = 'family' | 'pedigree' | 'descendants' | 'fan' | 'list' | 'map' | 'charts' | 'tools';
 export type Relation = 'father' | 'mother' | 'brother' | 'sister' | 'spouse' | 'son' | 'daughter' | 'sibling' | 'child' | 'parent' | 'person';
 
 export type ModalSpec =
@@ -26,7 +26,9 @@ export type ModalSpec =
   | { type: 'relationship'; a: string; b?: string }
   | { type: 'parents'; pid: string }
   | { type: 'newTree' }
-  | { type: 'pick'; title: string; onPick: (id: string) => void };
+  | { type: 'pick'; title: string; onPick: (id: string) => void }
+  | { type: 'placeEdit'; place: string }
+  | { type: 'mapPrint' };
 
 export interface Toast { id: number; text: string; kind?: 'err'; action?: { label: string; run: () => void } }
 

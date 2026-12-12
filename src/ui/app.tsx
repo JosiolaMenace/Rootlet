@@ -17,10 +17,11 @@ import { KinshipDialog, MergeDialog, ToolsView } from './toolsview';
 import { LinkExisting, ManageParents, PersonEditor, QuickAdd } from './editor';
 import { ConfirmModal, ExportDialog, HelpDialog, ImportDialog, NewTreeDialog, SettingsDrawer, TreesDialog } from './dialogs';
 import { Lightbox } from './photos';
+import { MapPrintDialog, MapView, PlaceEditDialog } from './mapview';
 
 const VIEWS: [View, string, string][] = [
   ['family', 'family', 'Famille'], ['pedigree', 'pedigree', 'Ascendance'], ['descendants', 'desc', 'Descendance'],
-  ['fan', 'fan', 'Éventail'], ['list', 'list', 'Liste'],
+  ['fan', 'fan', 'Éventail'], ['list', 'list', 'Liste'], ['map', 'pin', 'Carte'],
 ];
 
 let themeTimer: ReturnType<typeof setTimeout> | undefined;
@@ -238,6 +239,8 @@ function Modals() {
           case 'parents': return <ManageParents key={key} pid={m.pid} />;
           case 'newTree': return <NewTreeDialog key={key} />;
           case 'pick': return <PickPersonModal key={key} title={m.title} onPick={m.onPick} />;
+          case 'placeEdit': return <PlaceEditDialog key={key} place={m.place} />;
+          case 'mapPrint': return <MapPrintDialog key={key} />;
         }
       })}
     </>
@@ -258,7 +261,7 @@ export function App() {
       const mod = e.ctrlKey || e.metaKey;
       if (mod && !typing && e.key.toLowerCase() === 'z' && !e.shiftKey) { e.preventDefault(); undo(); }
       else if (mod && !typing && (e.key.toLowerCase() === 'y' || (e.key.toLowerCase() === 'z' && e.shiftKey))) { e.preventDefault(); redo(); }
-      else if (!typing && !mod && !modals.value.length && store.value && /^[1-5]$/.test(e.key)) setView(VIEWS[+e.key - 1][0]);
+      else if (!typing && !mod && !modals.value.length && store.value && /^[1-6]$/.test(e.key)) setView(VIEWS[+e.key - 1][0]);
       else if (e.key === '?' && !typing) openModal({ type: 'help' });
     };
     window.addEventListener('keydown', key);
@@ -286,6 +289,7 @@ export function App() {
   else if (!s) body = <Welcome />;
   else if (!s.data.persons.size) body = <EmptyTree />;
   else if (v === 'list') body = <div class="main"><PersonPanel /><ListView /></div>;
+  else if (v === 'map') body = <MapView />;
   else if (v === 'charts') body = <div class="main"><ChartsView /></div>;
   else if (v === 'tools') body = <div class="main"><ToolsView /></div>;
   else body = <div class="main"><PersonPanel />{v === 'fan' ? <FanView /> : <TreeView key={s.data.meta.id} />}</div>;

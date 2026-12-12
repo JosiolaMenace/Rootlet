@@ -8,12 +8,22 @@ function gedToday(d = new Date()) { return `${d.getDate()} ${MONTHS[d.getMonth()
 
 function xref(id: string) { return `@${id.replace(/[^A-Za-z0-9_-]/g, '_')}@`; }
 
+let PLACES: Record<string, import('../model/types').PlaceGeo> = {};
+const fmtCoord = (x: number, pos: string, neg: string) => `${x < 0 ? neg : pos}${Math.abs(x).toFixed(6).replace(/0+$/, '').replace(/\.$/, '')}`;
+
 function eventNode(e: GEvent): GedNode {
   const n: GedNode = { tag: e.type, children: [] };
   if (e.value) n.value = e.value;
   if (e.label) n.children!.push({ tag: 'TYPE', value: e.label });
   if (e.date) n.children!.push({ tag: 'DATE', value: normalizeDate(e.date) ?? e.date });
-  if (e.place) n.children!.push({ tag: 'PLAC', value: e.place });
+  if (e.place) {
+    const g = PLACES[e.place];
+    const plac: GedNode = { tag: 'PLAC', value: e.place };
+    if (g && g.lat !== undefined && g.lon !== undefined && g.src !== 'none') {
+      plac.children = [{ tag: 'MAP', children: [{ tag: 'LATI', value: fmtCoord(g.lat, 'N', 'S') }, { tag: 'LONG', value: fmtCoord(g.lon, 'E', 'W') }] }];
+    }
+    n.children!.push(plac);
+  }
   if (e.cause) n.children!.push({ tag: 'CAUS', value: e.cause });
   if (e.note) n.children!.push({ tag: 'NOTE', value: e.note });
   for (const s of e.sources ?? []) n.children!.push({ tag: 'SOUR', value: s });
@@ -35,6 +45,7 @@ export interface ExportOptions {
 
 export function exportGedcom(tree: TreeData, opts: ExportOptions = {}): string {
   const out: string[] = [];
+  PLACES = tree.meta.places ?? {};
   const head: GedNode = {
     tag: 'HEAD', children: [
       { tag: 'SOUR', value: 'ROOTLET', children: [{ tag: 'NAME', value: 'Rootlet' }, { tag: 'VERS', value: '1.0' }] },

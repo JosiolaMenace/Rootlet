@@ -1,5 +1,5 @@
 // GEDCOM -> Rootlet tree conversion.
-import type { Family, GEvent, GedNode, Person, RelType, TreeData } from '../model/types';
+import type { Family, GEvent, GedNode, Person, PlaceGeo, RelType, TreeData } from '../model/types';
 import { emptyTree, newId } from '../model/store';
 import { normalizeDate, yearNum } from '../model/dates';
 import { FAMILY_EVENT_TAGS, PERSON_EVENT_TAGS } from '../model/events';
@@ -61,12 +61,27 @@ export function buildTree(recs: GedRecord[], treeName?: string): { tree: TreeDat
     return [base, page, txt].filter(Boolean).join(' — ');
   };
 
+  const places: Record<string, PlaceGeo> = {};
+  const coord = (v?: string) => {
+    if (!v) return undefined;
+    const m = v.trim().match(/^([NSEW])?\s*(-?[\d.]+)/i);
+    if (!m) return undefined;
+    let x = parseFloat(m[2]);
+    if (m[1] && /[SW]/i.test(m[1])) x = -Math.abs(x);
+    return Number.isFinite(x) ? x : undefined;
+  };
   const readEvent = (n: GedNode): GEvent => {
     const e: GEvent = { id: newId('E'), type: n.tag };
     const date = childVal(n, 'DATE');
     if (date) e.date = normalizeDate(date) ?? date;
-    const plac = childVal(n, 'PLAC');
-    if (plac) e.place = plac.split(',').map((s) => s.trim()).filter(Boolean).join(', ');
+    const placNode = child(n, 'PLAC');
+    const plac = placNode?.value?.trim();
+    if (plac) {
+      e.place = plac.split(',').map((s) => s.trim()).filter(Boolean).join(', ');
+      const map = child(placNode, 'MAP');
+      const lat = coord(childVal(map, 'LATI')); const lon = coord(childVal(map, 'LONG'));
+      if (lat !== undefined && lon !== undefined && !places[e.place]) places[e.place] = { lat, lon, src: 'ged' };
+    }
     const type = childVal(n, 'TYPE');
     if (type) e.label = type;
     if (n.value && n.value !== 'Y' && !/^@.+@$/.test(n.value)) e.value = n.value.trim();
@@ -220,6 +235,7 @@ export function buildTree(recs: GedRecord[], treeName?: string): { tree: TreeDat
   tree.meta.otherRecords = recs.filter((r) => !['HEAD', 'INDI', 'FAM', 'TRLR', 'SUBN'].includes(r.tag) && !(r.tag === 'NOTE' && r.xref));
   tree.meta.rootId = rootId;
   tree.meta.homeId = rootId;
+  if (Object.keys(places).length) tree.meta.places = places;
   tree.meta.count = tree.persons.size;
   const srcName = childVal(child(head, 'SOUR'), 'NAME') ?? childVal(head, 'SOUR');
   const fileName = childVal(head, 'FILE');

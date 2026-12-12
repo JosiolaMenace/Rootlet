@@ -14,6 +14,7 @@ const res = await build({
   write: false,
   outdir: 'out',
   legalComments: 'none',
+  loader: { '.png': 'dataurl', '.svg': 'dataurl' },
   define: { 'process.env.NODE_ENV': prod ? '"production"' : '"development"' },
 });
 const js = res.outputFiles.find((f) => f.path.endsWith('.js')).text;

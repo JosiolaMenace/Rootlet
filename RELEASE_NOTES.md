@@ -13,6 +13,14 @@ Rootlet est maintenant **un vrai logiciel à installer** pour Windows, macOS et 
 
 > Les installeurs ne sont pas encore signés numériquement. Sur **Windows**, si « Windows a protégé votre ordinateur » s'affiche, cliquez sur **Informations complémentaires → Exécuter quand même**. Sur **macOS**, faites un **clic droit → Ouvrir** au premier lancement.
 
+### Nouveautés de la 1.2 : la carte de la famille
+- Nouvelle vue **Carte** (touche `6`) sur fond OpenStreetMap : où votre famille est née, s'est mariée et est décédée
+- Filtres : naissances, mariages, décès, autres faits, période, et lignée directe uniquement (sans frères, sœurs, oncles ni tantes), lignée directe et descendants, famille élargie ou tout l'arbre
+- Épingles avec le nombre d'événements, carte de chaleur, courbes de migration parents → enfants
+- Fonds épuré, plan et satellite, liste des lieux par pays, détail des personnes de chaque lieu
+- Localisation automatique des lieux, correction par recherche ou par clic sur la carte, coordonnées GEDCOM `MAP` importées et exportées
+- Carte à imprimer en A4 ou A3, style épuré ou satellite, en PDF ou en PNG haute définition
+
 ### Nouveautés de la 1.1
 - Application de bureau légère (Tauri) avec un installeur pour chaque système
 - Arbres enregistrés automatiquement en fichiers `.rootlet` (photos comprises) dans `Documents/Rootlet/Arbres`, avec une corbeille pour les arbres supprimés

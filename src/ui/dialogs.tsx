@@ -189,7 +189,7 @@ export function HelpDialog() {
     [<><K k="←" /> <K k="→" /> <K k="↑" /> <K k="↓" /></>, 'Se déplacer entre les personnes'],
     [<K k="Entrée" />, "Centrer l'arbre sur la personne sélectionnée"], [<K k="E" />, 'Modifier la personne sélectionnée'],
     [<><K k="+" /> <K k="-" /></>, 'Zoomer / dézoomer'], [<K k="0" />, "Afficher tout l'arbre"], [<K k="H" />, 'Revenir à la personne centrale'],
-    [<><K k="1" /> … <K k="5" /></>, 'Changer de vue (famille, ascendance, descendance, éventail, liste)'],
+    [<><K k="1" /> … <K k="6" /></>, 'Changer de vue (famille, ascendance, descendance, éventail, liste, carte)'],
   ];
   return (
     <Modal title="Aide et raccourcis">

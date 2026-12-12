@@ -82,6 +82,17 @@ export interface PhotoMeta {
   place?: string;
 }
 
+/** Geographic position of a place name (key = place text as typed in events). */
+export interface PlaceGeo {
+  lat?: number;
+  lon?: number;
+  /** label returned by the geocoder, for display */
+  label?: string;
+  /** country, for grouping */
+  country?: string;
+  src: 'ged' | 'auto' | 'manual' | 'none';
+}
+
 export interface TreeMeta {
   id: string;
   name: string;
@@ -94,6 +105,8 @@ export interface TreeMeta {
   headerExtra?: GedNode[];
   /** Raw top-level GEDCOM records we don't model (SOUR, REPO, NOTE...) */
   otherRecords?: GedNode[];
+  /** Coordinates of places, keyed by place text */
+  places?: Record<string, PlaceGeo>;
 }
 
 export interface TreeData {

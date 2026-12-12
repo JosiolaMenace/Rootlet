@@ -7,7 +7,7 @@
 **L'arbre généalogique de MyHeritage, mais gratuit, sans compte et sans limite de 250 personnes.**
 Plus clair qu'Ahnenblatt, plus simple qu'Ancestris ou Gramps. Disponible pour Windows, macOS et Linux.
 
-[**⬇ Télécharger Rootlet**](../../releases/latest) · [Fonctionnalités](#fonctionnalités) · [Comparatif](#rootlet-face-aux-autres-logiciels-de-généalogie) · [Impression](#impression-darbres-généalogiques) · [English](#english)
+[**⬇ Télécharger Rootlet**](../../releases/latest) · [Fonctionnalités](#fonctionnalités) · [Comparatif](#rootlet-face-aux-autres-logiciels-de-généalogie) · [Carte](#carte-de-la-famille) · [Impression](#impression-darbres-généalogiques) · [English](#english)
 
 ![Arbre généalogique interactif Rootlet : vue famille sur plusieurs générations](docs/vue-famille.png)
 
@@ -59,6 +59,22 @@ Rootlet est un **logiciel d'arbre généalogique gratuit** qui s'installe sur vo
 - **Calcul du lien de parenté** : cousin issu de germain, grand-oncle, beau-frère, etc.
 - **Statistiques** : patronymes et lieux les plus fréquents, naissances par décennie, âge moyen.
 
+## Carte de la famille
+
+La vue **Carte** montre où votre famille a vécu, sur un fond **OpenStreetMap**, comme le FamilyMap de MyHeritage, avec plus de filtres :
+
+- **Événements** : naissances, mariages, décès, ou autres faits (domicile, métier…), et une période de dates.
+- **Personnes affichées** : lignée directe (la personne et ses ancêtres seulement, sans frères, sœurs, oncles ni tantes), lignée directe et descendants (avec enfants et petits-enfants), famille élargie ou tout l'arbre, sur le nombre de générations choisi.
+- **Épingles** regroupées avec le nombre d'événements, **carte de chaleur**, ou les deux.
+- **Migrations** : une courbe relie le lieu de naissance de chaque parent à celui de son enfant.
+- Fond **épuré**, **plan** ou **satellite**, et liste des lieux par pays. Un clic sur un lieu affiche les personnes qui y sont nées, mariées ou décédées.
+- Les lieux sont **localisés automatiquement** (OpenStreetMap Nominatim) puis enregistrés dans l'arbre. Un lieu mal placé se corrige en le recherchant ou en cliquant sur la carte. Les coordonnées sont importées et exportées en GEDCOM (`MAP` / `LATI` / `LONG`).
+- **Carte à imprimer** en A4 ou A3, au style épuré ou satellite, en PDF ou en PNG haute définition, avec titre et légende.
+
+Le fond de carte et la localisation des lieux demandent une connexion Internet. Tout le reste de Rootlet fonctionne hors ligne.
+
+![Carte des lieux de la famille à imprimer, style épuré](docs/carte-familiale.jpg)
+
 ## Impression d'arbres généalogiques
 
 Rootlet génère des **arbres à imprimer au style moderne et épuré**, prêts pour un poster, un livret de famille ou une réunion de cousins. Vous pouvez les exporter en **PDF, en PNG haute définition ou en SVG** (vectoriel, pour l'imprimeur).
@@ -88,6 +104,7 @@ Pour chaque arbre, vous choisissez le titre, le nombre de générations, les inf
 | Windows / macOS / Linux | **Oui / Oui / Oui** | Dans le navigateur | Windows uniquement | Oui, avec Java | Oui |
 | Prise en main | **Arbre interactif moderne, boutons « + »** | Moderne | Interface classique | Complet mais technique | Complet mais technique |
 | Arbres à imprimer | **5 modèles modernes, PDF / PNG / SVG** | Oui | Oui | Oui | Oui |
+| Carte des lieux | **Épingles, chaleur, migrations, carte à imprimer** | Oui (FamilyMap) | Non | Oui | Oui |
 | GEDCOM | **Import et export** | Import et export | Import et export | Format natif | Import et export |
 
 En résumé :
@@ -103,7 +120,7 @@ Les découvertes automatiques dans les archives et les correspondances ADN de My
 | Touche | Action |
 |---|---|
 | `Ctrl` + `K` ou `/` | Rechercher une personne |
-| `1` à `5` | Vue famille, ascendance, descendance, éventail, liste |
+| `1` à `6` | Vue famille, ascendance, descendance, éventail, liste, carte |
 | Flèches | Passer d'une personne à l'autre |
 | `Entrée` | Centrer l'arbre sur la personne sélectionnée |
 | `E` | Modifier la personne sélectionnée |
@@ -124,7 +141,7 @@ Les découvertes automatiques dans les archives et les correspondances ADN de My
 
 ## English
 
-**Rootlet is a free, offline family tree software for Windows, macOS and Linux**: a free alternative to MyHeritage's family tree without the 250-person limit, with a cleaner interface than Ahnenblatt and a simpler one than Ancestris or Gramps. It includes an interactive family tree view (unlimited generations), pedigree, descendant and fan charts, person profiles with 40+ event types, GEDCOM import/export, a consistency checker, duplicate merging, a relationship calculator, and modern printable charts (ancestor, descendant, hourglass, sunburst and circular wheel) exported as PDF, PNG or SVG. Your trees are saved as plain `.rootlet` files in `Documents/Rootlet`, never uploaded anywhere. The interface is currently in French. [Download the latest release](../../releases/latest).
+**Rootlet is a free, offline family tree software for Windows, macOS and Linux**: a free alternative to MyHeritage's family tree without the 250-person limit, with a cleaner interface than Ahnenblatt and a simpler one than Ancestris or Gramps. It includes an interactive family tree view (unlimited generations), pedigree, descendant and fan charts, person profiles with 40+ event types, GEDCOM import/export, a consistency checker, duplicate merging, a relationship calculator, an OpenStreetMap family map (pins, heatmap, migrations, filters by event type and direct line, printable in clean or satellite style), and modern printable charts (ancestor, descendant, hourglass, sunburst and circular wheel) exported as PDF, PNG or SVG. Your trees are saved as plain `.rootlet` files in `Documents/Rootlet`, never uploaded anywhere. The interface is currently in French. [Download the latest release](../../releases/latest).
 
 ---
 
