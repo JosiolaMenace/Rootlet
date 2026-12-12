@@ -46,6 +46,9 @@ ${pwa ? '<link rel="manifest" href="manifest.webmanifest">\n<link rel="apple-tou
 
 mkdirSync('dist', { recursive: true });
 writeFileSync('dist/Rootlet.html', page({ pwa: false }));
+// Desktop (Tauri) frontend: same single page, served by the native shell.
+mkdirSync('dist/desktop', { recursive: true });
+writeFileSync('dist/desktop/index.html', page({ pwa: false }));
 mkdirSync('dist/web', { recursive: true });
 writeFileSync('dist/web/index.html', page({ pwa: true }));
 writeFileSync('dist/web/icon.svg', icon);

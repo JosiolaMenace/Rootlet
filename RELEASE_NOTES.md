@@ -1,17 +1,28 @@
-## Installer Rootlet
+## Rootlet, logiciel de généalogie gratuit et hors ligne
 
-1. Téléchargez **Rootlet.html** dans les fichiers ci-dessous.
-2. Double-cliquez dessus : l'application s'ouvre dans votre navigateur (Chrome, Edge, Firefox, Safari).
+Rootlet est maintenant **un vrai logiciel à installer** pour Windows, macOS et Linux. Vos arbres sont enregistrés automatiquement sous forme de fichiers dans `Documents/Rootlet`.
 
-Il n'y a rien à installer et aucun compte à créer. Rootlet fonctionne hors ligne et enregistre automatiquement vos arbres dans le navigateur.
+### Quel fichier télécharger ?
 
-## Au programme
+| Système | Fichier |
+|---|---|
+| **Windows 10 / 11** | `Rootlet_…_x64-setup.exe` (recommandé) ou `…_x64_fr-FR.msi` |
+| **macOS** (Intel et Apple Silicon) | `Rootlet_…_universal.dmg` |
+| **Linux** | `….AppImage`, `….deb` (Ubuntu, Debian) ou `….rpm` (Fedora) |
+| **Sans installation** | `Rootlet.html`, à ouvrir dans un navigateur |
 
-- Vues famille, ascendance, descendance, éventail et liste, avec un nombre de générations illimité
-- Boutons « + » pour ajouter des proches, fiche latérale, éditeur complet et photos
-- Import et export GEDCOM, sauvegarde complète `.rootlet`, plusieurs arbres, annuler et rétablir
-- Vérificateur de cohérence, faits manquants, doublons, lien de parenté et statistiques
-- Graphiques imprimables : ascendant, descendant, sablier, solaire et circulaire (PDF, PNG, SVG)
+> Les installeurs ne sont pas encore signés numériquement. Sur **Windows**, si « Windows a protégé votre ordinateur » s'affiche, cliquez sur **Informations complémentaires → Exécuter quand même**. Sur **macOS**, faites un **clic droit → Ouvrir** au premier lancement.
+
+### Nouveautés de la 1.1
+- Application de bureau légère (Tauri) avec un installeur pour chaque système
+- Arbres enregistrés automatiquement en fichiers `.rootlet` (photos comprises) dans `Documents/Rootlet/Arbres`, avec une corbeille pour les arbres supprimés
+- Fenêtres « Enregistrer sous » natives pour les exports GEDCOM, les sauvegardes et les images
+- Un double-clic sur un fichier `.ged` ou `.rootlet` l'ouvre dans Rootlet
 - Thème clair, sombre ou selon le système
 
-Pensez à exporter régulièrement une sauvegarde (menu ☰ → Exporter / sauvegarder) : les données vivent dans votre navigateur.
+### Rappel des fonctionnalités
+- Vues famille (générations illimitées), ascendance, descendance, éventail et liste
+- Boutons « + », fiches complètes avec plus de 40 types d'événements, photos, sources, annuler et rétablir
+- Import et export GEDCOM (MyHeritage, Geneanet, Ancestry, Heredis, Ahnenblatt, Ancestris, Gramps…)
+- Vérificateur de cohérence, faits manquants, doublons, lien de parenté, statistiques
+- Arbres à imprimer : ascendant, descendant, sablier, solaire et circulaire, en PDF, PNG ou SVG

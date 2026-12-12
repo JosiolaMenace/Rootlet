@@ -3,7 +3,6 @@ name: Build & publish
 on:
   push:
     branches: [main]
-    tags: ['v*']
   workflow_dispatch:
 
 permissions:
@@ -12,8 +11,11 @@ permissions:
   id-token: write
 
 jobs:
-  build:
+  web:
     runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.ver.outputs.tag }}
+      new: ${{ steps.ver.outputs.new }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -26,20 +28,19 @@ jobs:
       - run: npm run build
       - uses: actions/upload-artifact@v4
         with:
-          name: Rootlet
+          name: Rootlet-html
           path: dist/Rootlet.html
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist/web
       - name: Detect a new version
         id: ver
-        if: github.ref == 'refs/heads/main'
         run: |
           V="v$(node -p "require('./package.json').version")"
           echo "tag=$V" >> "$GITHUB_OUTPUT"
           if git ls-remote --exit-code --tags origin "refs/tags/$V" >/dev/null; then echo "new=false" >> "$GITHUB_OUTPUT"; else echo "new=true" >> "$GITHUB_OUTPUT"; fi
-      - name: Publish the release (new version in package.json)
-        if: steps.ver.outputs.new == 'true'
+      - name: Create the release (new version in package.json)
+        if: steps.ver.outputs.new == 'true' || github.event_name == 'workflow_dispatch'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ steps.ver.outputs.tag }}
@@ -47,15 +48,51 @@ jobs:
           name: Rootlet ${{ steps.ver.outputs.tag }}
           body_path: RELEASE_NOTES.md
           files: dist/Rootlet.html
-      - name: Attach Rootlet.html to a tagged release
-        if: startsWith(github.ref, 'refs/tags/v')
-        uses: softprops/action-gh-release@v2
+
+  desktop:
+    needs: web
+    if: needs.web.outputs.new == 'true' || github.event_name == 'workflow_dispatch'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: windows-latest
+            args: ''
+          - platform: macos-latest
+            args: '--target universal-apple-darwin'
+          - platform: ubuntu-22.04
+            args: ''
+    runs-on: ${{ matrix.platform }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
         with:
-          files: dist/Rootlet.html
+          node-version: 22
+          cache: npm
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.platform == 'macos-latest' && 'aarch64-apple-darwin,x86_64-apple-darwin' || '' }}
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: './src-tauri -> target'
+      - name: Linux system libraries
+        if: matrix.platform == 'ubuntu-22.04'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf
+      - run: npm ci
+      - uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          tagName: ${{ needs.web.outputs.tag }}
+          releaseName: Rootlet ${{ needs.web.outputs.tag }}
+          releaseDraft: false
+          prerelease: false
+          args: ${{ matrix.args }}
 
   pages:
-    needs: build
-    if: github.ref == 'refs/heads/main'
+    needs: web
     runs-on: ubuntu-latest
     continue-on-error: true
     environment:

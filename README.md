@@ -1,97 +1,156 @@
-# Rootlet
+<div align="center">
 
-**Un arbre généalogique local, gratuit et léger.** Rootlet reprend l'esprit de la section « Mon arbre » de MyHeritage, mais tout fonctionne sur votre ordinateur : pas de compte, pas d'abonnement, pas de limite de personnes et aucune connexion requise.
+<img src="assets/icon-512.png" width="96" alt="Logo Rootlet">
 
-![Vue famille](docs/vue-famille.png)
+# Rootlet · logiciel de généalogie gratuit et hors ligne
 
-## Installer et lancer Rootlet
+**L'arbre généalogique de MyHeritage, mais gratuit, sans compte et sans limite de 250 personnes.**
+Plus clair qu'Ahnenblatt, plus simple qu'Ancestris ou Gramps. Disponible pour Windows, macOS et Linux.
 
-Il n'y a rien à installer et aucun terminal à ouvrir.
+[**⬇ Télécharger Rootlet**](../../releases/latest) · [Fonctionnalités](#fonctionnalités) · [Comparatif](#rootlet-face-aux-autres-logiciels-de-généalogie) · [Impression](#impression-darbres-généalogiques) · [English](#english)
 
-1. Téléchargez **`Rootlet.html`** depuis la [dernière version](../../releases/latest) (ou depuis le dossier [`dist/`](dist/Rootlet.html)).
-2. Double-cliquez dessus : l'application s'ouvre dans votre navigateur (Chrome, Edge, Firefox, Safari).
-3. C'est tout. Vos arbres sont enregistrés automatiquement dans ce navigateur, sur cet ordinateur.
+![Arbre généalogique interactif Rootlet : vue famille sur plusieurs générations](docs/vue-famille.png)
 
-> **Version installable (facultatif).** Si GitHub Pages est activé sur le dépôt (Settings → Pages → Source : *GitHub Actions*), Rootlet est aussi publié en ligne. Dans Chrome ou Edge, le bouton « Installer » de la barre d'adresse l'ajoute alors comme une vraie application, qui fonctionne ensuite hors ligne.
+</div>
+
+Rootlet est un **logiciel d'arbre généalogique gratuit** qui s'installe sur votre ordinateur, comme un vrai logiciel. Vous construisez votre généalogie avec un **arbre interactif** inspiré de « Mon arbre » de MyHeritage. Vous **importez votre fichier GEDCOM** depuis MyHeritage, Geneanet, Ancestry, Heredis, Ahnenblatt, Ancestris ou Gramps. Vous **imprimez des arbres modernes** sur autant de générations que vous voulez. Tout reste **sur votre ordinateur** : pas d'abonnement, pas de compte, pas de publicité, et aucune donnée envoyée sur Internet.
+
+## Télécharger et installer
+
+| Système | Fichier à télécharger | Installation |
+|---|---|---|
+| **Windows 10 / 11** | `Rootlet_x.y.z_x64-setup.exe` | Double-cliquez sur l'installeur, sans droits administrateur. Un fichier `.msi` est aussi proposé. |
+| **macOS 10.15 et plus** (Intel et Apple Silicon) | `Rootlet_x.y.z_universal.dmg` | Ouvrez le `.dmg` et glissez Rootlet dans Applications. |
+| **Linux** | `.AppImage`, `.deb` ou `.rpm` | `.deb` pour Ubuntu et Debian, `.rpm` pour Fedora, ou l'AppImage à lancer directement. |
+| **Sans installation** | `Rootlet.html` | Un seul fichier à ouvrir dans le navigateur, pratique sur un ordinateur où l'on ne peut rien installer. |
+
+👉 Tous les fichiers sont sur la page **[Dernière version](../../releases/latest)**.
+
+> Les installeurs ne sont pas encore signés numériquement. Windows peut afficher « Windows a protégé votre ordinateur » : cliquez sur **Informations complémentaires**, puis **Exécuter quand même**. Sur macOS, faites un **clic droit sur Rootlet → Ouvrir** la première fois, ou allez dans Réglages → Confidentialité et sécurité → **Ouvrir quand même**.
+
+## Vos arbres sont des fichiers, sur votre ordinateur
+
+- Chaque arbre est **enregistré automatiquement** dans `Documents/Rootlet/Arbres`, sous la forme d'un fichier `.rootlet` qui contient aussi les photos.
+- Vous pouvez **copier ces fichiers** sur une clé USB, un disque externe, OneDrive, Dropbox ou Google Drive. En double-cliquant sur un fichier `.rootlet` ou `.ged`, il s'ouvre dans Rootlet.
+- Un arbre supprimé n'est pas effacé : il est déplacé dans `Documents/Rootlet/Corbeille`.
+- Rootlet ouvre aussi les fichiers **GEDCOM**, le format standard de la généalogie, et exporte dans ce même format, pour que vous ne soyez jamais prisonnier d'un logiciel.
 
 ## Fonctionnalités
 
-**Arbre interactif**
-- **Vue famille** : ancêtres, frères et sœurs, oncles et tantes, cousins, conjoints et descendants autour d'une personne. Le nombre de générations n'est pas limité (de 1 à 20, ou toutes).
-- **Vue ascendance** horizontale, jusqu'à 30 générations ou plus, avec des fiches « Ajouter le père / la mère ».
+### Arbre généalogique interactif
+- **Vue famille** : ancêtres, frères et sœurs, oncles et tantes, cousins, conjoints et descendants autour d'une personne, avec **autant de générations que vous voulez** (de 1 à 20, ou toutes).
+- **Vue ascendance** (arbre de pedigree horizontal) sur **30 générations ou plus**.
 - **Vue descendance** de n'importe quel ancêtre.
-- **Vue éventail** de 2 à 12 générations, en demi-cercle ou en cercle complet, colorée par branche, par sexe ou en monochrome.
-- **Liste** de toutes les personnes, avec tri, filtres (lettre, sexe, en vie ou décédé) et recherche.
-- Navigation fluide : glisser pour se déplacer, molette ou pincement pour zoomer, transitions animées et raccourcis clavier.
+- **Vue éventail** de 2 à 12 générations, en demi-cercle ou en cercle complet, colorée par branche.
+- **Liste** de toutes les personnes, avec tri, filtres et recherche instantanée.
+- Navigation fluide (déplacement, zoom, animations), **thème sombre**, raccourcis clavier, et **rapide même sur 20 000 personnes**.
 
-**Édition**
-- Boutons **« + »** sous chaque fiche : ajouter le père, la mère, un frère, une sœur, un conjoint, un fils ou une fille.
-- Panneau latéral : famille immédiate, chronologie des événements avec les âges, photos et biographie.
-- Fiche complète : noms (préfixe, suffixe, surnom, nom d'épouse), naissance, décès, cause, inhumation, **plus de 40 types d'événements** (profession, domicile, baptême, mariage, recensement, service militaire…), dates précises ou approximatives (vers, avant, après, entre…), lieux avec autocomplétion, biographie, notes, sources et photos.
-- Liens familiaux : relier une personne existante, retirer un lien, gérer les parents (adoption, famille d'accueil), unions (marié, partenaires, divorcé…).
-- **Annuler / rétablir** illimité (Ctrl+Z / Ctrl+Y).
+### Fiches individuelles et saisie rapide
+- Des boutons **« + »** sur chaque fiche pour ajouter le père, la mère, un frère, une sœur, un conjoint, un fils ou une fille.
+- **Plus de 40 types d'événements** : naissance, baptême, mariage, décès, inhumation, profession, domicile, recensement, service militaire, etc.
+- **Dates approximatives** (vers, avant, après, entre… et…) et lieux avec autocomplétion.
+- Photos, biographie, notes de recherche et sources (actes, registres, archives).
+- Adoptions, familles recomposées, demi-frères et demi-sœurs, divorces et remariages.
+- **Annuler / rétablir** sans limite.
 
-**Données**
-- **Sauvegarde automatique** et plusieurs arbres (créer, renommer, dupliquer, supprimer).
-- **Import / export GEDCOM** (5.5.1, UTF-8, ANSEL, Windows-1252). Compatible avec MyHeritage, Geneanet, Ancestry, Heredis, Gramps… Les balises inconnues sont conservées à l'export.
-- Export GEDCOM avec option de masquage des personnes vivantes.
-- **Sauvegarde complète `.rootlet`** avec les photos, pour transférer un arbre sur un autre ordinateur.
+### Outils pour le généalogiste
+- **Vérificateur de cohérence** : naissance après le décès, parent trop jeune, personne qui serait son propre ancêtre… (21 contrôles).
+- **Faits manquants** dans la lignée directe, **détection et fusion de doublons**.
+- **Calcul du lien de parenté** : cousin issu de germain, grand-oncle, beau-frère, etc.
+- **Statistiques** : patronymes et lieux les plus fréquents, naissances par décennie, âge moyen.
 
-**Outils**
-- **Vérificateur de cohérence** : une vingtaine de contrôles (dates impossibles, parents trop jeunes, propre ancêtre…).
-- **Faits manquants** dans la lignée directe.
-- **Doublons possibles**, avec comparaison et fusion.
-- **Lien de parenté** entre deux personnes (cousin issu de germain, grand-oncle…).
-- **Statistiques** : noms et lieux les plus fréquents, naissances par décennie, etc.
+## Impression d'arbres généalogiques
 
-**Graphiques imprimables** (style moderne, 4 palettes)
-- Ascendant, descendant, sablier (vertical ou horizontal), solaire et circulaire.
-- Impression, PDF, PNG haute définition ou SVG.
+Rootlet génère des **arbres à imprimer au style moderne et épuré**, prêts pour un poster, un livret de famille ou une réunion de cousins. Vous pouvez les exporter en **PDF, en PNG haute définition ou en SVG** (vectoriel, pour l'imprimeur).
 
-| Éventail | Graphique circulaire | Thème sombre |
+| Modèle | Usage |
+|---|---|
+| **Arbre ascendant** (vertical ou horizontal) | Tous les ancêtres d'une personne, sur jusqu'à 20 générations |
+| **Arbre descendant** (vertical ou horizontal) | La descendance d'un ancêtre, avec les conjoints |
+| **Arbre sablier** | Les ancêtres au-dessus et les descendants en dessous |
+| **Graphique solaire** | Les descendants disposés en anneaux, idéal pour les grandes familles |
+| **Arbre circulaire** | Une roue d'ascendance sur 360°, jusqu'à 10 générations |
+
+Pour chaque arbre, vous choisissez le titre, le nombre de générations, les informations affichées (années, dates, lieux) et la palette de couleurs.
+
+| Éventail interactif | Arbre circulaire imprimable | Thème sombre |
 |---|---|---|
-| ![](docs/vue-eventail.png) | ![](docs/graphique-circulaire.png) | ![](docs/theme-sombre.png) |
+| ![Vue éventail de l'arbre généalogique](docs/vue-eventail.png) | ![Arbre généalogique circulaire à imprimer](docs/graphique-circulaire.png) | ![Thème sombre de Rootlet](docs/theme-sombre.png) |
 
-## Performances
+## Rootlet face aux autres logiciels de généalogie
 
-Les arbres sont dessinés sur `<canvas>`, avec masquage des parties hors écran et niveaux de détail selon le zoom. Sur un arbre de **20 000 personnes**, l'import GEDCOM et le premier affichage prennent environ 2 secondes. La vue famille avec toutes les générations (≈ 5 700 fiches) reste à 60 images par seconde pendant le déplacement.
+| | **Rootlet** | MyHeritage (forfait gratuit) | Ahnenblatt | Ancestris | Gramps |
+|---|---|---|---|---|---|
+| Prix | **Gratuit** | Gratuit jusqu'à 250 personnes | Payant (version de démonstration gratuite) | Gratuit | Gratuit |
+| Nombre de personnes | **Illimité** | 250 | Illimité | Illimité | Illimité |
+| Compte en ligne | **Aucun** | Obligatoire | Aucun | Aucun | Aucun |
+| Où sont vos données | **Sur votre ordinateur** | En ligne | Sur votre ordinateur | Sur votre ordinateur | Sur votre ordinateur |
+| Windows / macOS / Linux | **Oui / Oui / Oui** | Dans le navigateur | Windows uniquement | Oui, avec Java | Oui |
+| Prise en main | **Arbre interactif moderne, boutons « + »** | Moderne | Interface classique | Complet mais technique | Complet mais technique |
+| Arbres à imprimer | **5 modèles modernes, PDF / PNG / SVG** | Oui | Oui | Oui | Oui |
+| GEDCOM | **Import et export** | Import et export | Import et export | Format natif | Import et export |
 
-## Vos données
+En résumé :
 
-- Tout est stocké dans le navigateur (IndexedDB) de l'ordinateur utilisé. Rien n'est envoyé sur Internet.
-- Si vous videz les données de navigation, les arbres sont effacés : exportez régulièrement une **sauvegarde** (menu ☰ → Exporter / sauvegarder).
-- Les découvertes et correspondances de MyHeritage (Record Matches) ne sont pas proposées, car elles dépendent de leurs bases de données.
+- **Vous venez de MyHeritage ?** Rootlet reprend l'ergonomie de « Mon arbre » (vue famille, boutons « + », fiche latérale), sans abonnement ni limite de taille. Le forfait gratuit de MyHeritage s'arrête à 250 personnes, et au-delà on ne peut plus en ajouter. Exportez votre GEDCOM depuis MyHeritage, puis importez-le dans Rootlet.
+- **Vous utilisez Ahnenblatt ?** Rootlet propose une interface plus claire et plus visuelle, et fonctionne aussi sur Mac et Linux.
+- **Vous trouvez Ancestris ou Gramps trop complexes ?** Rootlet se concentre sur l'essentiel, avec une saisie rapide et un arbre lisible, sans Java à installer.
+
+Les découvertes automatiques dans les archives et les correspondances ADN de MyHeritage ne sont pas proposées, car elles dépendent de leurs bases de données en ligne.
 
 ## Raccourcis clavier
 
 | Touche | Action |
 |---|---|
 | `Ctrl` + `K` ou `/` | Rechercher une personne |
-| `1` à `5` | Famille, ascendance, descendance, éventail, liste |
+| `1` à `5` | Vue famille, ascendance, descendance, éventail, liste |
 | Flèches | Passer d'une personne à l'autre |
 | `Entrée` | Centrer l'arbre sur la personne sélectionnée |
 | `E` | Modifier la personne sélectionnée |
 | `+` / `-` / `0` / `H` | Zoomer, dézoomer, tout afficher, revenir au centre |
 | `Ctrl` + `Z` / `Ctrl` + `Y` | Annuler / rétablir |
 
+## Questions fréquentes
+
+**Rootlet est-il vraiment gratuit ?** Oui. Il n'y a ni version payante, ni abonnement, ni publicité, ni limite de personnes.
+
+**Comment transférer mon arbre MyHeritage vers Rootlet ?** Sur MyHeritage, exportez votre arbre au format GEDCOM (menu Arbre → Gérer les arbres, puis l'export GEDCOM). Dans Rootlet, cliquez sur « Importer un GEDCOM ». Personnes, familles, événements, lieux et notes sont repris.
+
+**Mes données sont-elles envoyées sur Internet ?** Non. Rootlet fonctionne entièrement hors ligne et n'a aucun serveur.
+
+**Comment sauvegarder mon arbre ?** Il est enregistré automatiquement dans `Documents/Rootlet/Arbres`. Copiez ce dossier où vous voulez (clé USB, cloud). Le menu ☰ → Exporter / sauvegarder permet aussi d'enregistrer une copie ou un GEDCOM.
+
+---
+
+## English
+
+**Rootlet is a free, offline family tree software for Windows, macOS and Linux**: a free alternative to MyHeritage's family tree without the 250-person limit, with a cleaner interface than Ahnenblatt and a simpler one than Ancestris or Gramps. It includes an interactive family tree view (unlimited generations), pedigree, descendant and fan charts, person profiles with 40+ event types, GEDCOM import/export, a consistency checker, duplicate merging, a relationship calculator, and modern printable charts (ancestor, descendant, hourglass, sunburst and circular wheel) exported as PDF, PNG or SVG. Your trees are saved as plain `.rootlet` files in `Documents/Rootlet`, never uploaded anywhere. The interface is currently in French. [Download the latest release](../../releases/latest).
+
+---
+
 ## Développement
 
-Cette partie ne concerne que les personnes qui modifient le code. Il faut Node.js 20 ou plus.
+Cette partie ne concerne que les personnes qui modifient le code.
 
 ```bash
 npm install
-npm test          # tests (modèle, GEDCOM, mises en page, graphiques)
-npm run build     # génère dist/Rootlet.html (fichier unique) et dist/web (version installable)
+npm test               # tests (modèle, GEDCOM, mises en page, graphiques)
+npm run build          # dist/Rootlet.html (fichier unique) et dist/web (version installable)
+npm run desktop        # application de bureau en mode développement (Rust requis)
+npm run desktop:build  # installeur pour le système courant
 ```
 
-Organisation du code : TypeScript et [Preact](https://preactjs.com), avec esbuild pour produire un fichier HTML unique d'environ 250 Ko.
+L'interface est écrite en TypeScript et [Preact](https://preactjs.com). L'application de bureau utilise [Tauri](https://tauri.app), qui s'appuie sur le moteur web du système : l'installeur ne pèse que quelques Mo.
 
-- `src/model` : données, transactions et annulation, stockage, dates, recherche, vérifications
-- `src/gedcom` : lecture et écriture GEDCOM
-- `src/views` : mises en page des arbres, rendu canvas, éventail
+- `src/model` : données, annulation, stockage, dates, recherche, vérifications
+- `src/gedcom` : lecture et écriture GEDCOM (UTF-8, ANSEL, Windows-1252)
+- `src/views` : mises en page et rendu canvas des arbres
 - `src/charts` : graphiques SVG imprimables
 - `src/ui` : interface
+- `src-tauri` : application de bureau (fenêtre, fichiers dans Documents/Rootlet, association des fichiers .ged et .rootlet)
 
 ### Publier une nouvelle version
 
-Augmentez le champ `version` de `package.json` (par exemple `1.0.1`), puis envoyez le code sur `main`. GitHub Actions crée alors la release `v1.0.1` avec `Rootlet.html` en pièce jointe, et utilise `RELEASE_NOTES.md` comme description.
+Augmentez le champ `version` de `package.json` (par exemple `1.2.0`), puis envoyez le code sur `main`. GitHub Actions crée alors la release avec les installeurs Windows, macOS et Linux et `Rootlet.html`, et utilise `RELEASE_NOTES.md` comme description.
+
+Licence MIT.

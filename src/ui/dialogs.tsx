@@ -1,11 +1,12 @@
 // Tree management, import / export, settings, help and confirmation dialogs.
 import { useEffect, useState } from 'preact/hooks';
-import { closeModal, confirmDialog, createTree, deleteTreeById, duplicateTree, exportBackup, exportCurrentGedcom, importBackup, importGedcomFile, openTree, renameCurrent, settingsOpen, store, trees, openModal, toast, refreshTreeList } from '../state';
+import { libraryPath, revealLibrary, storageWhere, mirrorById, closeModal, confirmDialog, createTree, deleteTreeById, duplicateTree, exportBackup, exportCurrentGedcom, importBackup, importGedcomFile, openTree, renameCurrent, settingsOpen, store, trees, openModal, toast, refreshTreeList } from '../state';
 import { Check, Field, Modal, Seg } from './common';
 import { Icon } from './icons';
 import { DEFAULTS, resetSettings, settings, updateSettings } from '../model/settings';
 import { settingsVer } from '../state';
 import { renameTree, storageEstimate } from '../model/db';
+import { isDesktop } from '../desktop';
 
 export function ConfirmModal({ title, message, ok, danger, onOk }: { title: string; message: string; ok: string; danger?: boolean; onOk: () => void }) {
   return (
@@ -37,13 +38,14 @@ export function TreesDialog() {
   useEffect(() => { void refreshTreeList(); storageEstimate().then(setEst); }, []);
   const saveName = async (id: string) => {
     if (id === cur) await renameCurrent(name);
-    else { const t = list.find((x) => x.id === id); if (t) { await renameTree({ ...t, name: name.trim() || t.name }); } }
+    else { const t = list.find((x) => x.id === id); if (t) { await renameTree({ ...t, name: name.trim() || t.name, updated: Date.now() }); await mirrorById(id); } }
     setEditing(null);
     await refreshTreeList();
   };
   return (
     <Modal wide title="Mes arbres" footer={<>
-      {est && <span class="muted" style={{ fontSize: 12.5 }}>Espace utilisé : {(est.usage / 1048576).toFixed(1)} Mo</span>}
+      {libraryPath.value ? <button class="btn ghost" onClick={revealLibrary} title={libraryPath.value}><Icon name="file" />Ouvrir le dossier</button>
+        : est && <span class="muted" style={{ fontSize: 12.5 }}>Espace utilisé : {(est.usage / 1048576).toFixed(1)} Mo</span>}
       <div class="grow" />
       <button class="btn" onClick={() => { closeModal(); openModal({ type: 'import' }); }}><Icon name="upload" />Importer</button>
       <button class="btn primary" onClick={() => { closeModal(); openModal({ type: 'newTree' }); }}><Icon name="plus" />Nouvel arbre</button>
@@ -116,16 +118,23 @@ export function ExportDialog() {
   return (
     <Modal title="Exporter et sauvegarder">
       <div class="modal-b">
+        {isDesktop && libraryPath.value && (
+          <div class="ev-card" style={{ background: 'var(--accent-soft)', borderColor: 'transparent' }}>
+            <div class="ev-h"><Icon name="check" width={20} /><b>Vos arbres sont déjà enregistrés sur cet ordinateur</b></div>
+            <p class="muted" style={{ margin: '0 0 8px' }}>Chaque modification est écrite automatiquement dans <b>{libraryPath.value}</b>. Vous pouvez copier ces fichiers .rootlet sur une clé USB ou un cloud.</p>
+            <button class="btn sm" onClick={revealLibrary}><Icon name="file" />Ouvrir le dossier</button>
+          </div>
+        )}
         <div class="ev-card">
           <div class="ev-h"><Icon name="file" width={20} /><b>Fichier GEDCOM (.ged)</b></div>
           <p class="muted" style={{ marginTop: 0 }}>Le format standard de la généalogie, lisible par MyHeritage, Geneanet, Ancestry, Heredis, Gramps… ({s.data.persons.size.toLocaleString('fr')} personnes). Les photos ne sont pas incluses.</p>
           <Check checked={priv} onChange={setPriv}>Masquer les détails des personnes vivantes</Check>
-          <button class="btn primary" style={{ marginTop: 8 }} onClick={() => { exportCurrentGedcom({ privatizeLiving: priv }); closeModal(); }}><Icon name="download" />Télécharger le GEDCOM</button>
+          <button class="btn primary" style={{ marginTop: 8 }} onClick={() => { exportCurrentGedcom({ privatizeLiving: priv }); closeModal(); }}><Icon name="download" />{isDesktop ? 'Exporter en GEDCOM…' : 'Télécharger le GEDCOM'}</button>
         </div>
         <div class="ev-card">
           <div class="ev-h"><Icon name="save" width={20} /><b>Sauvegarde complète Rootlet (.rootlet)</b></div>
-          <p class="muted" style={{ marginTop: 0 }}>Tout l'arbre avec les photos, pour le conserver en lieu sûr ou le transférer sur un autre ordinateur. Faites-en une régulièrement : les données vivent dans ce navigateur.</p>
-          <button class="btn" onClick={() => { void exportBackup(); closeModal(); }}><Icon name="download" />Télécharger la sauvegarde</button>
+          <p class="muted" style={{ marginTop: 0 }}>Tout l'arbre avec les photos, pour le conserver en lieu sûr (clé USB, cloud…) ou le transférer sur un autre ordinateur.</p>
+          <button class="btn" onClick={() => { void exportBackup(); closeModal(); }}><Icon name="download" />{isDesktop ? 'Enregistrer une copie…' : 'Télécharger la sauvegarde'}</button>
         </div>
       </div>
     </Modal>
@@ -189,7 +198,7 @@ export function HelpDialog() {
         <ul class="muted" style={{ paddingLeft: 18, lineHeight: 1.7, marginTop: 0 }}>
           <li>Cliquez sur une fiche pour afficher ses informations, cliquez deux fois pour centrer l'arbre sur elle.</li>
           <li>Le bouton <b>+</b> sous chaque fiche ajoute un parent, un frère, une sœur, un conjoint ou un enfant.</li>
-          <li>Tout est enregistré automatiquement dans ce navigateur. Pensez à exporter une sauvegarde de temps en temps.</li>
+          <li>Tout est enregistré automatiquement {storageWhere()}. Pensez à exporter une sauvegarde de temps en temps.</li>
           <li>Glissez-déposez un fichier GEDCOM n'importe où pour l'importer.</li>
         </ul>
         <h3 style={{ fontSize: 15 }}>Raccourcis clavier</h3>

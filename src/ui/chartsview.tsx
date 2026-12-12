@@ -48,7 +48,7 @@ export function ChartsView() {
     c.width = Math.round(dims.w * scale); c.height = Math.round(dims.h * scale);
     const ctx = c.getContext('2d')!;
     ctx.drawImage(img, 0, 0, c.width, c.height);
-    c.toBlob((b) => { if (b) download(`${fileBase}.png`, b, 'image/png'); toast('Image PNG exportée.'); }, 'image/png');
+    c.toBlob((b) => { if (b) void download(`${fileBase}.png`, b, 'image/png', 'Image PNG enregistrée'); }, 'image/png');
   };
   const print = () => {
     const area = document.createElement('div');
@@ -105,7 +105,7 @@ export function ChartsView() {
               <button class="btn primary" onClick={print}><Icon name="print" />Imprimer / PDF</button>
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
                 <button class="btn" onClick={exportPng}><Icon name="image" />PNG</button>
-                <button class="btn" onClick={() => { download(`${fileBase}.svg`, svg, 'image/svg+xml'); toast('Fichier SVG exporté.'); }}><Icon name="download" />SVG</button>
+                <button class="btn" onClick={() => { void download(`${fileBase}.svg`, svg, 'image/svg+xml', 'Fichier SVG enregistré'); }}><Icon name="download" />SVG</button>
               </div>
             </div>
           </div>

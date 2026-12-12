@@ -2,7 +2,7 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import {
   addOverlay, booted, closeModal, createSampleTree, loading, modals, openModal, redo, saveState, select, setRoot, setView, settingsOpen,
-  settingsVer, store, toasts, trees, undo, version, view, openTree, type View, rootId, selected,
+  settingsVer, store, toasts, trees, undo, version, view, openTree, type View, rootId, selected, storageWhere, revealLibrary, libraryPath,
 } from '../state';
 import { Icon, Logo } from './icons';
 import { Avatar, useMenu } from './common';
@@ -133,7 +133,7 @@ function Header() {
       <div class="hdr-right">
         {s && <>
           <SearchBox />
-          <span class={`save-state ${st === 'saving' ? 'saving' : ''}`} title="Sauvegarde automatique dans ce navigateur">
+          <span class={`save-state ${st === 'saving' ? 'saving' : ''}`} title={`Sauvegarde automatique ${storageWhere()}`}>
             <i style={st === 'error' ? { background: 'var(--danger)' } : undefined} /><span>{st === 'saving' ? 'Enregistrement…' : st === 'error' ? 'Erreur' : 'Enregistré'}</span>
           </span>
           <button class="icon-btn" title={`Annuler${s.undoLabel() ? ' : ' + s.undoLabel() : ''} (Ctrl+Z)`} disabled={!s.canUndo()} onClick={undo}><Icon name="undo" /></button>
@@ -148,6 +148,7 @@ function Header() {
             { sep: true, label: '' },
             { label: 'Importer un GEDCOM / une sauvegarde', icon: 'upload', onClick: () => openModal({ type: 'import' }) },
             { label: 'Exporter / sauvegarder', icon: 'download', onClick: () => openModal({ type: 'export' }) },
+            ...(libraryPath.value ? [{ label: 'Ouvrir le dossier de mes arbres', icon: 'file', onClick: revealLibrary }] : []),
             { sep: true, label: '' },
           ] : []),
           { label: 'Paramètres', icon: 'settings', onClick: () => { settingsOpen.value = true; } },
@@ -172,7 +173,7 @@ function Welcome() {
       <div class="welcome-card">
         <Logo size={64} />
         <h1>Votre histoire familiale, chez vous.</h1>
-        <p class="lead">Rootlet est un logiciel d'arbre généalogique gratuit, sans compte et sans limite. Tout fonctionne hors ligne et vos données ne quittent jamais votre appareil.</p>
+        <p class="lead">Rootlet est un logiciel d'arbre généalogique gratuit, sans compte et sans limite. Tout fonctionne hors ligne et vos données ne quittent jamais votre ordinateur.</p>
         <div class="choices">
           <div class="choice" onClick={() => openModal({ type: 'newTree' })} tabIndex={0}>
             <div class="ic"><Icon name="plus" /></div><h3>Créer un arbre</h3><p>Commencez par vous-même, puis ajoutez parents, enfants, conjoints…</p>
@@ -196,7 +197,7 @@ function Welcome() {
             ))}
           </div>
         )}
-        <div class="privacy-note"><Icon name="lock" width={14} />Données stockées uniquement dans ce navigateur · aucune connexion requise</div>
+        <div class="privacy-note"><Icon name="lock" width={14} />Données stockées uniquement {storageWhere()} · aucune connexion requise</div>
       </div>
     </div>
   );

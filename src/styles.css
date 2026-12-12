@@ -467,6 +467,11 @@ textarea.input { height: auto; min-height: 90px; padding: 9px 11px; resize: vert
   .views button.secondary span, .save-state span { display: none; }
   .search { width: 230px; }
 }
+@media (max-width: 1480px) {
+  .search { width: 170px; }
+  .views button { padding: 7px 9px; }
+  .tree-switch { max-width: 200px; }
+}
 @media (max-width: 1280px) {
   .views button span { display: none; }
   .search { width: 200px; }

@@ -7,6 +7,7 @@ import { importGedcom } from './gedcom/import';
 import { exportGedcom, type ExportOptions } from './gedcom/export';
 import { generateTree } from './model/sample';
 import { onSettings } from './model/settings';
+import * as desk from './desktop';
 
 export type View = 'family' | 'pedigree' | 'descendants' | 'fan' | 'list' | 'charts' | 'tools';
 export type Relation = 'father' | 'mother' | 'brother' | 'sister' | 'spouse' | 'son' | 'daughter' | 'sibling' | 'child' | 'parent' | 'person';
@@ -78,6 +79,7 @@ async function flush() {
   saving = db.saveDirty(s.data, d).then(() => {
     saveState.value = 'saved';
     refreshTreeList();
+    scheduleMirror();
   }).catch((e) => {
     console.error(e);
     saveState.value = 'error';
@@ -99,6 +101,126 @@ function scheduleSave() {
   if (saveTimer) clearTimeout(saveTimer);
   const wait = now - firstDirtyAt > 2000 ? 0 : 350;
   saveTimer = setTimeout(() => { void flush(); }, wait);
+}
+
+// ---------------- desktop: trees mirrored as files in Documents/Rootlet/Arbres ----------------
+export const libraryPath = signal<string | null>(null);
+const photoCache = new Map<string, Map<string, string>>();
+let mirrorTimer: ReturnType<typeof setTimeout> | null = null;
+let mirrorFirst = 0;
+let mirroring: Promise<void> | null = null;
+
+async function serializeTree(data: TreeData): Promise<string> {
+  let cache = photoCache.get(data.meta.id);
+  if (!cache) { cache = new Map(); photoCache.set(data.meta.id, cache); }
+  if ([...data.photos.keys()].some((id) => !cache!.has(id))) {
+    for (const b of await db.allBlobs(data.meta.id)) if (!cache.has(b.id)) cache.set(b.id, await blobToDataUrl(b.blob));
+  }
+  const photos: Record<string, string> = {};
+  for (const id of data.photos.keys()) { const u = cache.get(id); if (u) photos[id] = u; }
+  return JSON.stringify({
+    format: 'rootlet-backup', version: 1, meta: data.meta, exported: new Date().toISOString(),
+    persons: [...data.persons.values()], families: [...data.families.values()], photoMeta: [...data.photos.values()], photos,
+  });
+}
+
+async function rememberFile(id: string, path: string) {
+  await db.kvSet('libpath:' + id, path);
+  try {
+    const f = (await desk.listLibrary()).find((x) => x.path === path);
+    if (f) await db.kvSet('libmtime:' + path, f.modified);
+  } catch { /* ignore */ }
+}
+
+async function mirrorTree(data: TreeData) {
+  const prev = await db.kvGet<string>('libpath:' + data.meta.id);
+  const bytes = new TextEncoder().encode(await serializeTree(data));
+  const path = await desk.writeLibraryFile(data.meta.name, data.meta.id, bytes, prev);
+  await rememberFile(data.meta.id, path);
+}
+
+function scheduleMirror() {
+  if (!desk.isDesktop) return;
+  const now = Date.now();
+  if (!mirrorFirst) mirrorFirst = now;
+  if (mirrorTimer) clearTimeout(mirrorTimer);
+  mirrorTimer = setTimeout(() => { void mirrorNow(); }, now - mirrorFirst > 12000 ? 0 : 2500);
+}
+
+/** Writes the open tree to its file right away (desktop). */
+export async function mirrorNow() {
+  const s = store.value;
+  if (!desk.isDesktop || !s) return;
+  if (mirrorTimer) { clearTimeout(mirrorTimer); mirrorTimer = null; }
+  mirrorFirst = 0;
+  if (mirroring) await mirroring;
+  mirroring = mirrorTree(s.data).catch((e) => {
+    console.error(e);
+    toast("Impossible d'écrire le fichier de l'arbre dans Documents/Rootlet.", { kind: 'err' });
+  }).finally(() => { mirroring = null; });
+  await mirroring;
+}
+
+async function mirrorById(id: string) {
+  if (!desk.isDesktop) return;
+  if (store.value?.data.meta.id === id) return mirrorNow();
+  const data = await db.loadTree(id);
+  if (data) await mirrorTree(data).catch((e) => console.error(e));
+}
+
+/** Rebuilds a tree from a .rootlet payload and stores it (photos included). */
+async function restoreData(json: any, id: string, name?: string): Promise<TreeData> {
+  const meta: TreeMeta = { ...json.meta, id, name: name ?? json.meta.name };
+  const data: TreeData = {
+    meta,
+    persons: new Map(json.persons.map((p: any) => [p.id, p])),
+    families: new Map(json.families.map((f: any) => [f.id, f])),
+    photos: new Map((json.photoMeta ?? []).map((p: any) => [p.id, p])),
+  };
+  await db.saveTreeFull(data);
+  const cache = new Map<string, string>();
+  for (const [pid, url] of Object.entries(json.photos ?? {})) {
+    const blob = await (await fetch(url as string)).blob();
+    await db.putBlob(id, pid, blob);
+    cache.set(pid, url as string);
+  }
+  photoCache.set(id, cache);
+  return data;
+}
+
+/** At startup: load trees found in Documents/Rootlet/Arbres, and write the ones missing there. */
+async function syncLibrary() {
+  libraryPath.value = await desk.libraryDir();
+  const files = await desk.listLibrary();
+  const known = new Map(trees.value.map((t) => [t.id, t]));
+  const seen = new Set<string>();
+  for (const f of files) {
+    try {
+      const lastSeen = await db.kvGet<number>('libmtime:' + f.path);
+      const json = lastSeen === f.modified ? null : JSON.parse(new TextDecoder().decode(await desk.readFile(f.path)));
+      if (!json) {
+        // unchanged since we last wrote or read it: no need to parse it again
+        for (const [id] of known) if ((await db.kvGet<string>('libpath:' + id)) === f.path) seen.add(id);
+        continue;
+      }
+      if (json.format !== 'rootlet-backup' || !json.meta?.id) continue;
+      const id = json.meta.id as string;
+      if (seen.has(id)) continue;
+      seen.add(id);
+      const cur = known.get(id);
+      if (!cur || (json.meta.updated ?? 0) > cur.updated) await restoreData(json, id);
+      await rememberFile(id, f.path);
+    } catch (e) { console.warn('Fichier ignoré', f.path, e); }
+  }
+  await refreshTreeList();
+  for (const t of trees.value) if (!seen.has(t.id)) await mirrorById(t.id);
+}
+
+async function openPath(path: string) {
+  const bytes = await desk.readFile(path);
+  const file = new File([bytes as Uint8Array<ArrayBuffer>], desk.fileNameOf(path));
+  if (/\.rootlet$/i.test(path)) await importBackup(file);
+  else await importGedcomFile(file);
 }
 
 if (typeof window !== 'undefined') {
@@ -158,6 +280,13 @@ export function setView(v: View) {
 export async function boot() {
   try {
     await refreshTreeList();
+    if (desk.isDesktop) {
+      try { await syncLibrary(); } catch (e) { console.error(e); }
+      desk.beforeClose(async () => { await flush(); await mirrorNow(); });
+      desk.onOpenFile((p) => { void openPath(p); });
+      const initial = await desk.startupFile().catch(() => null);
+      if (initial) { await openPath(initial); return; }
+    }
     const last = localStorage.getItem('rootlet.last');
     const target = trees.value.find((t) => t.id === last) ?? trees.value[0];
     if (target) await openTree(target.id);
@@ -192,6 +321,7 @@ export async function createTree(name: string): Promise<void> {
   await db.saveTreeFull(t);
   attach(t);
   await refreshTreeList();
+  void mirrorNow();
 }
 
 export async function createSampleTree() {
@@ -204,6 +334,7 @@ export async function createSampleTree() {
   await refreshTreeList();
   loading.value = null;
   view.value = 'family';
+  void mirrorNow();
 }
 
 export async function importGedcomFile(file: File, mode: 'new' | 'replace' = 'new') {
@@ -222,6 +353,7 @@ export async function importGedcomFile(file: File, mode: 'new' | 'replace' = 'ne
     attach(tree);
     view.value = 'family';
     await refreshTreeList();
+    void mirrorNow();
     toast(`${report.persons.toLocaleString('fr')} personnes et ${report.families.toLocaleString('fr')} familles importées${report.warnings.length ? ` (${report.warnings.length} avertissements)` : ''}.`);
     if (report.warnings.length) console.warn(report.warnings);
   } catch (e) {
@@ -230,13 +362,28 @@ export async function importGedcomFile(file: File, mode: 'new' | 'replace' = 'ne
   } finally { loading.value = null; }
 }
 
-export function download(name: string, content: BlobPart, type: string) {
+/** Saves a file: native "Enregistrer sous" dialog on desktop, browser download otherwise. */
+export async function download(name: string, content: BlobPart, type: string, done?: string): Promise<boolean> {
   const blob = new Blob([content], { type });
+  if (desk.isDesktop) {
+    try {
+      const path = await desk.saveFileDialog(name, new Uint8Array(await blob.arrayBuffer()));
+      if (!path) return false;
+      toast(`${done ?? 'Fichier enregistré'} : ${desk.fileNameOf(path)}`, { action: { label: 'Afficher', run: () => { void desk.reveal(path); } } });
+      return true;
+    } catch (e) {
+      console.error(e);
+      toast("L'enregistrement du fichier a échoué.", { kind: 'err' });
+      return false;
+    }
+  }
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url; a.download = name;
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 2000);
+  if (done) toast(done + '.');
+  return true;
 }
 
 function safeName(s: string) { return s.replace(/[\\/:*?"<>|&#']+/g, ' ').replace(/\s+/g, ' ').trim() || 'arbre'; }
@@ -259,42 +406,33 @@ export async function exportBackup() {
   if (!s) return;
   await flush();
   loading.value = 'Préparation de la sauvegarde…';
-  try {
-    const blobs = await db.allBlobs(s.data.meta.id);
-    const photos: Record<string, string> = {};
-    for (const b of blobs) photos[b.id] = await blobToDataUrl(b.blob);
-    const payload = {
-      format: 'rootlet-backup', version: 1, exported: new Date().toISOString(),
-      meta: s.data.meta, persons: [...s.data.persons.values()], families: [...s.data.families.values()], photoMeta: [...s.data.photos.values()], photos,
-    };
-    const d = new Date();
-    download(`${safeName(s.data.meta.name)} ${d.toISOString().slice(0, 10)}.rootlet`, JSON.stringify(payload), 'application/json');
-    toast('Sauvegarde complète exportée (photos incluses).');
-  } finally { loading.value = null; }
+  let json: string;
+  try { json = await serializeTree(s.data); } finally { loading.value = null; }
+  const d = new Date();
+  await download(`${safeName(s.data.meta.name)} ${d.toISOString().slice(0, 10)}.rootlet`, json, 'application/json', 'Sauvegarde complète enregistrée (photos incluses)');
 }
 
 export async function importBackup(file: File) {
   await flush();
-  loading.value = 'Restauration de la sauvegarde…';
+  loading.value = 'Ouverture de l’arbre…';
   try {
     const json = JSON.parse(await file.text());
     if (json.format !== 'rootlet-backup') throw new Error('format');
-    const id = newId('T');
-    const meta: TreeMeta = { ...json.meta, id, name: json.meta.name + (trees.value.some((t) => t.name === json.meta.name) ? ' (restauré)' : '') };
-    const data: TreeData = {
-      meta,
-      persons: new Map(json.persons.map((p: any) => [p.id, p])),
-      families: new Map(json.families.map((f: any) => [f.id, f])),
-      photos: new Map((json.photoMeta ?? []).map((p: any) => [p.id, p])),
-    };
-    await db.saveTreeFull(data);
-    for (const [pid, url] of Object.entries(json.photos ?? {})) {
-      const blob = await (await fetch(url as string)).blob();
-      await db.putBlob(id, pid, blob);
+    const existing = trees.value.find((t) => t.id === json.meta.id);
+    let data: TreeData;
+    if (desk.isDesktop && existing) {
+      // Opening a file of a tree we already have: keep the most recent version.
+      if ((json.meta.updated ?? 0) > existing.updated) data = await restoreData(json, existing.id);
+      else { const d = await db.loadTree(existing.id); if (!d) throw new Error('load'); data = d; }
+    } else if (existing) {
+      data = await restoreData(json, newId('T'), json.meta.name + (trees.value.some((t) => t.name === json.meta.name) ? ' (restauré)' : ''));
+    } else {
+      data = await restoreData(json, json.meta.id ?? newId('T'));
     }
     attach(data);
     await refreshTreeList();
-    toast(`Sauvegarde restaurée : ${data.persons.size.toLocaleString('fr')} personnes.`);
+    void mirrorNow();
+    toast(`${data.meta.name} : ${data.persons.size.toLocaleString('fr')} personnes.`);
   } catch (e) {
     console.error(e);
     toast("Ce fichier n'est pas une sauvegarde Rootlet valide.", { kind: 'err' });
@@ -304,6 +442,10 @@ export async function importBackup(file: File) {
 export async function deleteTreeById(id: string) {
   if (store.value?.data.meta.id === id) { store.value = null; try { localStorage.removeItem('rootlet.last'); } catch { /* */ } }
   await db.deleteTree(id);
+  if (desk.isDesktop) {
+    const path = await db.kvGet<string>('libpath:' + id);
+    if (path) await desk.trashLibraryFile(path).catch((e) => console.error(e));
+  }
   await refreshTreeList();
 }
 
@@ -315,6 +457,7 @@ export async function duplicateTree(id: string) {
   await db.saveTreeFull(copy);
   for (const b of await db.allBlobs(id)) await db.putBlob(nid, b.id, b.blob);
   await refreshTreeList();
+  await mirrorById(nid);
   toast('Arbre dupliqué.');
 }
 
@@ -322,6 +465,17 @@ export async function renameCurrent(name: string) {
   const s = store.value;
   if (!s || !name.trim()) return;
   s.transact('Renommer l’arbre', (tx) => tx.setMeta({ name: name.trim() }));
+}
+
+export { mirrorById };
+
+/** Where trees are stored, for user-facing texts. */
+export function storageWhere() {
+  return desk.isDesktop ? 'sur cet ordinateur, dans Documents/Rootlet' : 'dans ce navigateur';
+}
+
+export function revealLibrary() {
+  if (libraryPath.value) void desk.reveal(libraryPath.value);
 }
 
 export function undo() {

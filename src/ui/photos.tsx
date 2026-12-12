@@ -79,7 +79,7 @@ export function PhotoGrid({ pid }: { pid: string }) {
   const p = s.data.persons.get(pid);
   const menu = useMenu();
   if (!p) return null;
-  if (!p.photos.length) return <p class="muted">Aucune photo pour l'instant. Les photos restent sur cet appareil, dans votre navigateur.</p>;
+  if (!p.photos.length) return <p class="muted">Aucune photo pour l'instant. Les photos restent sur cet appareil.</p>;
   return (
     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(120px, 1fr))', gap: 12 }}>
       {p.photos.map((id) => {
