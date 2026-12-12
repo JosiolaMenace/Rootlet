@@ -6,7 +6,7 @@ import {
 } from '../state';
 import { Icon, Logo } from './icons';
 import { Avatar, useMenu } from './common';
-import { displayName, settings } from '../model/settings';
+import { displayName, settings, updateSettings } from '../model/settings';
 import { searchPersons } from '../model/search';
 import { lifeSpan } from '../model/relations';
 import { PersonPanel } from './panel';
@@ -23,10 +23,20 @@ const VIEWS: [View, string, string][] = [
   ['fan', 'fan', 'Éventail'], ['list', 'list', 'Liste'],
 ];
 
+let themeTimer: ReturnType<typeof setTimeout> | undefined;
 function applyTheme() {
   const t = settings().theme;
   const dark = t === 'dark' || (t === 'auto' && window.matchMedia('(prefers-color-scheme: dark)').matches);
-  document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+  const next = dark ? 'dark' : 'light';
+  const root = document.documentElement;
+  if (root.dataset.theme === next) return;
+  if (root.dataset.theme && settings().animations) {
+    root.classList.add('theme-anim');
+    clearTimeout(themeTimer);
+    themeTimer = setTimeout(() => root.classList.remove('theme-anim'), 350);
+  }
+  root.dataset.theme = next;
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#141716' : '#2c7a63');
 }
 
 function SearchBox() {
@@ -78,6 +88,28 @@ function SearchBox() {
   );
 }
 
+function ThemeButton() {
+  void settingsVer.value;
+  const menu = useMenu();
+  const t = settings().theme;
+  const dark = document.documentElement.dataset.theme === 'dark';
+  const label = t === 'auto' ? `Thème : automatique (${dark ? 'sombre' : 'clair'} selon le système)` : t === 'dark' ? 'Thème : sombre' : 'Thème : clair';
+  const check = (v: string) => (t === v ? ' ✓' : '');
+  return (
+    <>
+      <button class="icon-btn" title={label} aria-label={label} onClick={(e) => menu.open(e, [
+        { label: 'Apparence', header: true },
+        { label: 'Clair' + check('light'), icon: 'sun', onClick: () => updateSettings({ theme: 'light' }) },
+        { label: 'Sombre' + check('dark'), icon: 'moon', onClick: () => updateSettings({ theme: 'dark' }) },
+        { label: 'Selon le système' + check('auto'), icon: 'monitor', onClick: () => updateSettings({ theme: 'auto' }) },
+      ], 'right')}>
+        <Icon name={t === 'auto' ? 'monitor' : dark ? 'moon' : 'sun'} />
+      </button>
+      {menu.node}
+    </>
+  );
+}
+
 function Header() {
   const s = store.value;
   void version.value;
@@ -108,6 +140,7 @@ function Header() {
           <button class="icon-btn" title="Rétablir (Ctrl+Y)" disabled={!s.canRedo()} onClick={redo}><Icon name="redo" /></button>
           <button class="btn sm primary" onClick={() => openModal({ type: 'quickAdd', relation: 'person' })} title="Ajouter une personne non reliée"><Icon name="userPlus" /></button>
         </>}
+        <ThemeButton />
         <button class="icon-btn" title="Menu" onClick={(e) => menu.open(e, [
           ...(s ? [
             { label: 'Mes arbres', icon: 'tree', onClick: () => openModal({ type: 'trees' }) },

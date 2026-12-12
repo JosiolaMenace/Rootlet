@@ -148,7 +148,7 @@ export function SettingsDrawer() {
         <div class="dh"><h2>Paramètres</h2><button class="icon-btn" onClick={close}><Icon name="x" /></button></div>
         <div class="db">
           <h4>Apparence</h4>
-          <Field label="Thème"><Seg value={st.theme} onChange={(v) => updateSettings({ theme: v })} options={[['light', 'Clair'], ['dark', 'Sombre'], ['auto', 'Automatique']]} /></Field>
+          <Field label="Thème"><Seg value={st.theme} onChange={(v) => updateSettings({ theme: v })} options={[['light', 'Clair'], ['dark', 'Sombre'], ['auto', 'Selon le système']]} /></Field>
           <Check checked={st.animations} onChange={(v) => updateSettings({ animations: v })}>Animations</Check>
           <h4>Fiches de l'arbre</h4>
           <Field label="Dates affichées"><Seg value={st.showDates} onChange={(v) => updateSettings({ showDates: v })} options={[['years', 'Années'], ['full', 'Dates complètes'], ['none', 'Aucune']]} /></Field>

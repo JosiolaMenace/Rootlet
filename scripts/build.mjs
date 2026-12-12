@@ -32,6 +32,7 @@ function page({ pwa }) {
 <meta name="theme-color" content="#2c7a63">
 <link rel="icon" href="${pwa ? 'icon.svg' : iconData}">
 ${pwa ? '<link rel="manifest" href="manifest.webmanifest">\n<link rel="apple-touch-icon" href="icon-192.png">' : ''}
+<script>try{var t=(JSON.parse(localStorage.getItem('rootlet.settings.v1')||'{}').theme)||'auto';document.documentElement.dataset.theme=(t==='dark'||(t==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches))?'dark':'light'}catch(e){}</script>
 <style>${css}</style>
 </head>
 <body>
