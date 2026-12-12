@@ -8,7 +8,8 @@
     "test": "vitest run",
     "typecheck": "tsc --noEmit -p .",
     "desktop": "tauri dev",
-    "desktop:build": "tauri build"
+    "desktop:build": "tauri build",
+    "tauri": "tauri"
   },
   "repository": {
     "type": "git",

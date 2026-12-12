@@ -16,6 +16,7 @@ jobs:
     outputs:
       tag: ${{ steps.ver.outputs.tag }}
       new: ${{ steps.ver.outputs.new }}
+      desktop: ${{ steps.assets.outputs.desktop }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -48,10 +49,17 @@ jobs:
           name: Rootlet ${{ steps.ver.outputs.tag }}
           body_path: RELEASE_NOTES.md
           files: dist/Rootlet.html
+      - name: Do installers still need to be built for this version?
+        id: assets
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          COUNT=$(gh api "repos/${{ github.repository }}/releases/tags/${{ steps.ver.outputs.tag }}" -q '[.assets[].name | select(test("setup\\.exe$|\\.dmg$|\\.AppImage$"))] | length' 2>/dev/null || echo 0)
+          if [ "${COUNT:-0}" -lt 3 ]; then echo "desktop=true" >> "$GITHUB_OUTPUT"; else echo "desktop=false" >> "$GITHUB_OUTPUT"; fi
 
   desktop:
     needs: web
-    if: needs.web.outputs.new == 'true' || github.event_name == 'workflow_dispatch'
+    if: needs.web.outputs.desktop == 'true' || github.event_name == 'workflow_dispatch'
     strategy:
       fail-fast: false
       matrix:
@@ -89,6 +97,7 @@ jobs:
           releaseName: Rootlet ${{ needs.web.outputs.tag }}
           releaseDraft: false
           prerelease: false
+          includeUpdaterJson: false
           args: ${{ matrix.args }}
 
   pages:
