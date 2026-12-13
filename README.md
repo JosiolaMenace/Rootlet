@@ -7,7 +7,9 @@
 **L'arbre généalogique de MyHeritage, mais gratuit, sans compte et sans limite de 250 personnes.**
 Plus clair qu'Ahnenblatt, plus simple qu'Ancestris ou Gramps. Disponible pour Windows, macOS et Linux.
 
-[**⬇ Télécharger Rootlet**](../../releases/latest) · [Fonctionnalités](#fonctionnalités) · [Comparatif](#rootlet-face-aux-autres-logiciels-de-généalogie) · [Carte](#carte-de-la-famille) · [Impression](#impression-darbres-généalogiques) · [English](#english)
+[**⬇ Télécharger Rootlet**](../../releases/latest) · [Fonctionnalités](#fonctionnalités) · [Comparatif](#rootlet-face-aux-autres-logiciels-de-généalogie) · [Carte](#carte-de-la-famille) · [Impression](#impression-darbres-généalogiques) · [Soutenir](#soutenir-rootlet) · [English](#english)
+
+[![Soutenir Rootlet sur Ko-fi](https://img.shields.io/badge/Ko--fi-Offrir%20un%20caf%C3%A9-FF5E5B?logo=kofi&logoColor=white)](https://ko-fi.com/josiolamenace)
 
 ![Arbre généalogique interactif Rootlet : vue famille sur plusieurs générations](docs/vue-famille.png)
 
@@ -139,9 +141,19 @@ Les découvertes automatiques dans les archives et les correspondances ADN de My
 
 ---
 
+## Soutenir Rootlet
+
+Rootlet est gratuit et open source, et le restera : pas de version payante, pas de compte, pas de publicité, pas de limite de personnes. Il est développé sur du temps libre, pour tous ceux qui veulent garder leur histoire familiale chez eux.
+
+Si Rootlet vous aide dans vos recherches, vous pouvez offrir un café sur **[Ko-fi](https://ko-fi.com/josiolamenace)** ☕
+
+Pas d'humeur à donner ? Une ⭐ sur cette page, un signalement de bug ou un mot à un autre généalogiste aident tout autant.
+
+[![Soutenir Rootlet sur Ko-fi](https://img.shields.io/badge/Ko--fi-Offrir%20un%20caf%C3%A9-FF5E5B?logo=kofi&logoColor=white)](https://ko-fi.com/josiolamenace)
+
 ## English
 
-**Rootlet is a free, offline family tree software for Windows, macOS and Linux**: a free alternative to MyHeritage's family tree without the 250-person limit, with a cleaner interface than Ahnenblatt and a simpler one than Ancestris or Gramps. It includes an interactive family tree view (unlimited generations), pedigree, descendant and fan charts, person profiles with 40+ event types, GEDCOM import/export, a consistency checker, duplicate merging, a relationship calculator, an OpenStreetMap family map (pins, heatmap, migrations, filters by event type and direct line, printable in clean or satellite style), and modern printable charts (ancestor, descendant, hourglass, sunburst and circular wheel) exported as PDF, PNG or SVG. Your trees are saved as plain `.rootlet` files in `Documents/Rootlet`, never uploaded anywhere. The interface is currently in French. [Download the latest release](../../releases/latest).
+**Rootlet is a free, offline family tree software for Windows, macOS and Linux**: a free alternative to MyHeritage's family tree without the 250-person limit, with a cleaner interface than Ahnenblatt and a simpler one than Ancestris or Gramps. It includes an interactive family tree view (unlimited generations), pedigree, descendant and fan charts, person profiles with 40+ event types, GEDCOM import/export, a consistency checker, duplicate merging, a relationship calculator, an OpenStreetMap family map (pins, heatmap, migrations, filters by event type and direct line, printable in clean or satellite style), and modern printable charts (ancestor, descendant, hourglass, sunburst and circular wheel) exported as PDF, PNG or SVG. Your trees are saved as plain `.rootlet` files in `Documents/Rootlet`, never uploaded anywhere. The interface is currently in French. [Download the latest release](../../releases/latest). Rootlet is free and will stay free; if it helps your research, you can [buy me a coffee on Ko-fi](https://ko-fi.com/josiolamenace).
 
 ---
 
