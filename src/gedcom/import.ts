@@ -4,6 +4,7 @@ import { emptyTree, newId } from '../model/store';
 import { normalizeDate, yearNum } from '../model/dates';
 import { FAMILY_EVENT_TAGS, PERSON_EVENT_TAGS } from '../model/events';
 import { child, childVal, children, decodeGedcom, parseGedcom, type GedRecord } from './parse';
+import { tr } from '../i18n';
 
 export interface ImportReport {
   persons: number;
@@ -42,7 +43,7 @@ export function importGedcom(input: ArrayBuffer | Uint8Array | string, treeName?
 export interface ReportWithRoot extends ImportReport { rootId?: string }
 
 export function buildTree(recs: GedRecord[], treeName?: string): { tree: TreeData; report: ReportWithRoot } {
-  const tree = emptyTree(treeName || 'Arbre importé');
+  const tree = emptyTree(treeName || tr('Arbre importé'));
   const warnings: string[] = [];
   const notes = new Map<string, string>();
   const sources = new Map<string, string>();
@@ -192,9 +193,9 @@ export function buildTree(recs: GedRecord[], treeName?: string): { tree: TreeDat
     else if (!hasMarr && f.rel === 'married' && r.children.some((c) => c.tag === 'ENGA')) f.rel = 'engaged';
     if (extra.length) f.extra = extra;
     // drop dangling references
-    if (f.husb && !tree.persons.has(f.husb)) { warnings.push(`Famille ${id} : conjoint ${f.husb} introuvable`); f.husb = undefined; }
-    if (f.wife && !tree.persons.has(f.wife)) { warnings.push(`Famille ${id} : conjointe ${f.wife} introuvable`); f.wife = undefined; }
-    f.children = f.children.filter((c) => { const ok = tree.persons.has(c); if (!ok) warnings.push(`Famille ${id} : enfant ${c} introuvable`); return ok; });
+    if (f.husb && !tree.persons.has(f.husb)) { warnings.push(tr('Famille {0} : conjoint {1} introuvable', id, f.husb)); f.husb = undefined; }
+    if (f.wife && !tree.persons.has(f.wife)) { warnings.push(tr('Famille {0} : conjointe {1} introuvable', id, f.wife)); f.wife = undefined; }
+    f.children = f.children.filter((c) => { const ok = tree.persons.has(c); if (!ok) warnings.push(tr('Famille {0} : enfant {1} introuvable', id, c)); return ok; });
     tree.families.set(id, f);
   }
 
@@ -240,7 +241,7 @@ export function buildTree(recs: GedRecord[], treeName?: string): { tree: TreeDat
   const srcName = childVal(child(head, 'SOUR'), 'NAME') ?? childVal(head, 'SOUR');
   const fileName = childVal(head, 'FILE');
   if (!treeName && fileName) tree.meta.name = fileName.replace(/\.ged$/i, '');
-  if (!tree.persons.size) warnings.push('Aucune personne trouvée dans ce fichier.');
+  if (!tree.persons.size) warnings.push(tr('Aucune personne trouvée dans ce fichier.'));
   return { tree, report: { persons: tree.persons.size, families: tree.families.size, warnings, source: srcName, rootId } };
 }
 

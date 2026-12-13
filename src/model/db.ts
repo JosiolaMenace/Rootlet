@@ -1,6 +1,7 @@
 // IndexedDB persistence: every tree lives locally in the browser, saved incrementally.
 import type { Dirty } from './store';
 import type { Family, Person, PhotoMeta, TreeData, TreeMeta } from './types';
+import { tr } from '../i18n';
 
 const DB_NAME = 'rootlet';
 const VERSION = 1;
@@ -21,7 +22,7 @@ function open(): Promise<IDBDatabase> {
     };
     req.onsuccess = () => resolve(req.result);
     req.onerror = () => reject(req.error);
-    req.onblocked = () => reject(new Error('Base de données bloquée par un autre onglet.'));
+    req.onblocked = () => reject(new Error(tr('Base de données bloquée par un autre onglet.')));
   });
   return dbp;
 }
@@ -30,7 +31,7 @@ function done(tx: IDBTransaction): Promise<void> {
   return new Promise((res, rej) => {
     tx.oncomplete = () => res();
     tx.onerror = () => rej(tx.error);
-    tx.onabort = () => rej(tx.error ?? new Error('Transaction annulée'));
+    tx.onabort = () => rej(tx.error ?? new Error(tr('Transaction annulée')));
   });
 }
 function req<T>(r: IDBRequest<T>): Promise<T> {

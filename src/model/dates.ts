@@ -1,4 +1,5 @@
-// GEDCOM date handling: parsing, sorting, French display and structured editing.
+// GEDCOM date handling: parsing, sorting, localized display and structured editing.
+import { tr, currentLang, currentLocale } from '../i18n';
 
 export type Qualifier = 'exact' | 'ABT' | 'BEF' | 'AFT' | 'EST' | 'CAL' | 'BET' | 'FROM' | 'TO' | 'FROMTO' | 'PHRASE';
 
@@ -23,6 +24,46 @@ Object.assign(MONTH_ALIASES, {
   JANV: 1, FEVR: 2, FEV: 2, AVR: 4, JUIL: 7, AOUT: 8, SEPT: 9, JANUARY: 1, FEBRUARY: 2, MARCH: 3, APRIL: 4,
   JUNE: 6, JULY: 7, AUGUST: 8, SEPTEMBER: 9, OCTOBER: 10, NOVEMBER: 11, DECEMBER: 12, MARS: 3, MAI: 5, JUIN: 6,
 });
+// month names typed in the other interface languages (ambiguous abbreviations are left out)
+{
+  const extra: Record<string, number> = {};
+  const clash = new Set<string>();
+  for (const loc of ['en', 'es', 'de', 'it', 'pt', 'pl']) {
+    for (let i = 0; i < 12; i++) {
+      const date = new Date(Date.UTC(2000, i, 15));
+      const names = [
+        new Intl.DateTimeFormat(loc, { month: 'long', timeZone: 'UTC' }).format(date),
+        new Intl.DateTimeFormat(loc, { month: 'short', timeZone: 'UTC' }).format(date),
+        new Intl.DateTimeFormat(loc, { day: 'numeric', month: 'long', timeZone: 'UTC' }).formatToParts(date).find((p) => p.type === 'month')?.value ?? '',
+      ];
+      for (const n of names) {
+        const k = strip(n).replace(/\./g, '').toUpperCase().trim();
+        if (!k || /\d/.test(k)) continue;
+        if (extra[k] !== undefined && extra[k] !== i + 1) clash.add(k);
+        extra[k] = i + 1;
+      }
+    }
+  }
+  for (const [k, m] of Object.entries(extra)) {
+    if (clash.has(k)) continue;
+    if (MONTH_ALIASES[k] === undefined) MONTH_ALIASES[k] = m;
+  }
+}
+
+/** Month names in the interface language (long names used in a "day month year" date). */
+export function monthNames(long = true): string[] {
+  const lang = currentLang();
+  if (lang === 'fr') return long ? FR_MONTHS : FR_MONTHS_SHORT;
+  const out: string[] = [];
+  for (let i = 0; i < 12; i++) {
+    const date = new Date(Date.UTC(2000, i, 15));
+    const f = new Intl.DateTimeFormat(currentLocale(), { day: 'numeric', month: long ? 'long' : 'short', timeZone: 'UTC' });
+    out.push(f.formatToParts(date).find((p) => p.type === 'month')?.value ?? String(i + 1));
+  }
+  return out;
+}
+let MONTHS_CACHE: { long: string[]; short: string[] } | null = null;
+function months() { return (MONTHS_CACHE ??= { long: monthNames(true), short: monthNames(false) }); }
 
 function strip(s: string) {
   return s.normalize('NFD').replace(/[̀-ͯ]/g, '');
@@ -62,11 +103,11 @@ function parseSimple(s: string): SimpleDate | null {
 }
 
 const QUAL_WORDS: [RegExp, Qualifier][] = [
-  [/^(ABT|ABOUT|VERS|ENV|ENVIRON|CIRCA|CA|C)\b\.?\s*/i, 'ABT'],
-  [/^(BEF|BEFORE|AVANT|AV)\b\.?\s*/i, 'BEF'],
-  [/^(AFT|AFTER|APRES|APR)\b\.?\s*/i, 'AFT'],
-  [/^(EST|ESTIMATED|ESTIME)\b\.?\s*/i, 'EST'],
-  [/^(CAL|CALCULATED|CALCULE)\b\.?\s*/i, 'CAL'],
+  [/^(ABT|ABOUT|VERS|ENV|ENVIRON|CIRCA|CA|C|HACIA|UM|ETWA|CIRCA|VERSO|CERCA DE|CERCA|OKOLO|OK)\b\.?\s*/i, 'ABT'],
+  [/^(BEF|BEFORE|AVANT|AV|ANTES DE|ANTES|VOR|PRIMA DEL|PRIMA DI|PRIMA|PRZED)\b\.?\s*/i, 'BEF'],
+  [/^(AFT|AFTER|APRES|APR|DESPUES DE|DESPUES|NACH|DOPO IL|DOPO|DEPOIS DE|DEPOIS|PO)\b\.?\s*/i, 'AFT'],
+  [/^(EST|ESTIMATED|ESTIME|ESTIMADO|GESCHATZT|STIMATO|SZACOWANY)\b\.?\s*/i, 'EST'],
+  [/^(CAL|CALCULATED|CALCULE|CALCULADO|BERECHNET|CALCOLATO|OBLICZONY)\b\.?\s*/i, 'CAL'],
 ];
 
 export function parseDate(input?: string): ParsedDate | null {
@@ -75,19 +116,19 @@ export function parseDate(input?: string): ParsedDate | null {
   if (!s) return null;
   const sU = strip(s).toUpperCase();
   if (s.startsWith('(') && s.endsWith(')')) return { q: 'PHRASE', d1: {}, phrase: s.slice(1, -1) };
-  let m = sU.match(/^(?:BET|ENTRE)\s+(.+?)\s+(?:AND|ET)\s+(.+)$/);
+  let m = sU.match(/^(?:BET|BETWEEN|ENTRE|ZWISCHEN|TRA|FRA|MIEDZY)\s+(.+?)\s+(?:AND|ET|Y|UND|E|A)\s+(.+)$/);
   if (m) {
     const a = parseSimple(m[1]); const b = parseSimple(m[2]);
     if (a && b) return { q: 'BET', d1: a, d2: b };
   }
-  m = sU.match(/^(?:FROM|DU|DE)\s+(.+?)\s+(?:TO|AU|A)\s+(.+)$/);
+  m = sU.match(/^(?:FROM|DU|DE|VON|DAL|DA|DO|OD)\s+(.+?)\s+(?:TO|AU|A|BIS|AL|ATE|DO)\s+(.+)$/);
   if (m) {
     const a = parseSimple(m[1]); const b = parseSimple(m[2]);
     if (a && b) return { q: 'FROMTO', d1: a, d2: b };
   }
-  m = sU.match(/^(?:FROM|DEPUIS)\s+(.+)$/);
+  m = sU.match(/^(?:FROM|DEPUIS|SINCE|DESDE|SEIT|AB|DAL|DA|OD)\s+(.+)$/);
   if (m) { const a = parseSimple(m[1]); if (a) return { q: 'FROM', d1: a }; }
-  m = sU.match(/^(?:TO|JUSQU'?AU|AU)\s+(.+)$/);
+  m = sU.match(/^(?:TO|JUSQU'?AU|AU|UNTIL|HASTA|BIS|FINO AL|FINO A|ATE|DO)\s+(.+)$/);
   if (m) { const a = parseSimple(m[1]); if (a) return { q: 'TO', d1: a }; }
   m = sU.match(/^INT\s+(.+?)\s*\((.*)\)$/);
   if (m) { const a = parseSimple(m[1]); if (a) return { q: 'exact', d1: a, phrase: m[2] }; }
@@ -98,7 +139,7 @@ export function parseDate(input?: string): ParsedDate | null {
       if (a) return { q, d1: a };
     }
   }
-  if (/^\?+$/.test(sU) || sU === 'UNKNOWN' || sU === 'INCONNU') return null;
+  if (/^\?+$/.test(sU) || ['UNKNOWN', 'INCONNU', 'DESCONOCIDO', 'UNBEKANNT', 'SCONOSCIUTO', 'DESCONHECIDO', 'NIEZNANY'].includes(sU)) return null;
   const a = parseSimple(s);
   if (a) return { q: 'exact', d1: a };
   return { q: 'PHRASE', d1: {}, phrase: s };
@@ -135,10 +176,12 @@ export function normalizeDate(input?: string): string | undefined {
 
 function simpleFr(d: SimpleDate, long = false): string {
   const parts: string[] = [];
-  if (d.day && d.month) parts.push(d.day === 1 && long ? '1er' : String(d.day));
-  if (d.month) parts.push((long ? FR_MONTHS : FR_MONTHS_SHORT)[d.month - 1]);
-  if (d.year !== undefined) parts.push(d.year < 0 ? `${-d.year} av. J.-C.` : String(d.year));
-  return parts.join(' ');
+  const fr = currentLang() === 'fr';
+  const de = currentLang() === 'de' || currentLang() === 'pl';
+  if (d.day && d.month) parts.push(d.day === 1 && long && fr ? '1er' : de ? `${d.day}.` : String(d.day));
+  if (d.month) parts.push((long ? months().long : months().short)[d.month - 1]);
+  if (d.year !== undefined) parts.push(d.year < 0 ? tr('{0} av. J.-C.', -d.year) : String(d.year));
+  return parts.join(currentLang() === 'es' || currentLang() === 'pt' ? (long ? ' de ' : ' ') : ' ');
 }
 
 export function formatDate(input?: string, long = false): string {
@@ -147,15 +190,15 @@ export function formatDate(input?: string, long = false): string {
   const a = simpleFr(p.d1, long);
   switch (p.q) {
     case 'exact': return a;
-    case 'ABT': return `vers ${a}`;
-    case 'EST': return `env. ${a}`;
-    case 'CAL': return `calc. ${a}`;
-    case 'BEF': return `avant ${a}`;
-    case 'AFT': return `après ${a}`;
-    case 'BET': return `entre ${a} et ${simpleFr(p.d2!, long)}`;
-    case 'FROM': return `depuis ${a}`;
-    case 'TO': return `jusqu'à ${a}`;
-    case 'FROMTO': return `du ${a} au ${simpleFr(p.d2!, long)}`;
+    case 'ABT': return tr('vers {0}', a);
+    case 'EST': return tr('env. {0}', a);
+    case 'CAL': return tr('calc. {0}', a);
+    case 'BEF': return tr('avant {0}', a);
+    case 'AFT': return tr('après {0}', a);
+    case 'BET': return tr('entre {0} et {1}', a, simpleFr(p.d2!, long));
+    case 'FROM': return tr('depuis {0}', a);
+    case 'TO': return tr("jusqu'à {0}", a);
+    case 'FROMTO': return tr('du {0} au {1}', a, simpleFr(p.d2!, long));
     case 'PHRASE': return p.phrase ?? '';
   }
 }
@@ -164,7 +207,7 @@ export function formatDate(input?: string, long = false): string {
 export function yearOf(input?: string): string {
   const p = parseDate(input);
   if (!p || p.d1.year === undefined) return '';
-  const y = p.d1.year < 0 ? `${-p.d1.year} av. J.-C.` : String(p.d1.year);
+  const y = p.d1.year < 0 ? tr('{0} av. J.-C.', -p.d1.year) : String(p.d1.year);
   if (p.q === 'ABT' || p.q === 'EST' || p.q === 'CAL') return `~${y}`;
   if (p.q === 'BEF') return `<${y}`;
   if (p.q === 'AFT') return `>${y}`;
@@ -258,7 +301,7 @@ export function fromParts(e: DateParts): string | undefined {
 }
 
 export const QUALIFIER_LABELS: [Qualifier, string][] = [
-  ['exact', 'Exacte'], ['ABT', 'Environ'], ['BEF', 'Avant'], ['AFT', 'Après'], ['EST', 'Estimée'],
-  ['CAL', 'Calculée'], ['BET', 'Entre … et …'], ['FROMTO', 'Du … au …'], ['FROM', 'Depuis'], ['TO', "Jusqu'à"],
-  ['PHRASE', 'Texte libre'],
+  ['exact', tr('Exacte')], ['ABT', tr('Environ')], ['BEF', tr('Avant')], ['AFT', tr('Après')], ['EST', tr('Estimée')],
+  ['CAL', tr('Calculée')], ['BET', tr('Entre … et …')], ['FROMTO', tr('Du … au …')], ['FROM', tr('Depuis')], ['TO', tr("Jusqu'à")],
+  ['PHRASE', tr('Texte libre')],
 ];

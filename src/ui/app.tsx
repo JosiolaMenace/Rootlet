@@ -18,10 +18,12 @@ import { LinkExisting, ManageParents, PersonEditor, QuickAdd } from './editor';
 import { ConfirmModal, ExportDialog, HelpDialog, ImportDialog, NewTreeDialog, SettingsDrawer, TreesDialog } from './dialogs';
 import { Lightbox } from './photos';
 import { MapPrintDialog, MapView, PlaceEditDialog } from './mapview';
+import { tr, trn, fmtNum, fmtDay, LANGS, currentLang, savedLang, setLang } from '../i18n';
+import { Flag, LangPicker } from './flags';
 
 const VIEWS: [View, string, string][] = [
-  ['family', 'family', 'Famille'], ['pedigree', 'pedigree', 'Ascendance'], ['descendants', 'desc', 'Descendance'],
-  ['fan', 'fan', 'Éventail'], ['list', 'list', 'Liste'], ['map', 'pin', 'Carte'],
+  ['family', 'family', tr('Famille')], ['pedigree', 'pedigree', tr('Ascendance')], ['descendants', 'desc', tr('Descendance')],
+  ['fan', 'fan', tr('Éventail')], ['list', 'list', tr('Liste')], ['map', 'pin', tr('Carte')],
 ];
 
 let themeTimer: ReturnType<typeof setTimeout> | undefined;
@@ -64,7 +66,7 @@ function SearchBox() {
   return (
     <div class="search">
       <Icon name="search" />
-      <input ref={input} placeholder="Rechercher une personne…" value={q} aria-label="Rechercher une personne"
+      <input ref={input} placeholder={tr('Rechercher une personne…')} value={q} aria-label={tr('Rechercher une personne')}
         onInput={(e) => { setQ((e.target as HTMLInputElement).value); setOpen(true); setIdx(0); }}
         onFocus={() => setOpen(true)} onBlur={() => setTimeout(() => setOpen(false), 150)}
         onKeyDown={(e) => {
@@ -73,10 +75,10 @@ function SearchBox() {
           else if (e.key === 'Enter' && res[idx]) choose(res[idx].id);
           else if (e.key === 'Escape') { setQ(''); input.current?.blur(); }
         }} />
-      {!q && <kbd>Ctrl K</kbd>}
+      {!q && <kbd>{'Ctrl K'}</kbd>}
       {open && q.trim() && (
         <div class="results" role="listbox">
-          {!res.length && <div class="empty-res">Aucune personne trouvée</div>}
+          {!res.length && <div class="empty-res">{tr('Aucune personne trouvée')}</div>}
           {res.map((p, i) => (
             <div class={`result ${i === idx ? 'on' : ''}`} role="option" onMouseDown={(e) => { e.preventDefault(); choose(p.id); }} onMouseEnter={() => setIdx(i)}>
               <Avatar p={p} size={34} />
@@ -94,17 +96,37 @@ function ThemeButton() {
   const menu = useMenu();
   const t = settings().theme;
   const dark = document.documentElement.dataset.theme === 'dark';
-  const label = t === 'auto' ? `Thème : automatique (${dark ? 'sombre' : 'clair'} selon le système)` : t === 'dark' ? 'Thème : sombre' : 'Thème : clair';
+  const label = t === 'auto' ? (dark ? tr('Thème : automatique (sombre selon le système)') : tr('Thème : automatique (clair selon le système)')) : t === 'dark' ? tr('Thème : sombre') : tr('Thème : clair');
   const check = (v: string) => (t === v ? ' ✓' : '');
   return (
     <>
       <button class="icon-btn" title={label} aria-label={label} onClick={(e) => menu.open(e, [
-        { label: 'Apparence', header: true },
-        { label: 'Clair' + check('light'), icon: 'sun', onClick: () => updateSettings({ theme: 'light' }) },
-        { label: 'Sombre' + check('dark'), icon: 'moon', onClick: () => updateSettings({ theme: 'dark' }) },
-        { label: 'Selon le système' + check('auto'), icon: 'monitor', onClick: () => updateSettings({ theme: 'auto' }) },
+        { label: tr('Apparence'), header: true },
+        { label: tr('Clair') + check('light'), icon: 'sun', onClick: () => updateSettings({ theme: 'light' }) },
+        { label: tr('Sombre') + check('dark'), icon: 'moon', onClick: () => updateSettings({ theme: 'dark' }) },
+        { label: tr('Selon le système') + check('auto'), icon: 'monitor', onClick: () => updateSettings({ theme: 'auto' }) },
       ], 'right')}>
         <Icon name={t === 'auto' ? 'monitor' : dark ? 'moon' : 'sun'} />
+      </button>
+      {menu.node}
+    </>
+  );
+}
+
+function LangButton() {
+  const menu = useMenu();
+  const cur = currentLang();
+  const saved = savedLang();
+  const check = (on: boolean) => (on ? ' ✓' : '');
+  return (
+    <>
+      <button class="icon-btn" title={tr('Langue')} aria-label={tr('Langue')} onClick={(e) => menu.open(e, [
+        { label: tr('Langue'), header: true },
+        { label: tr("Langue de l'appareil") + check(!saved), icon: 'monitor', onClick: () => setLang('auto') },
+        { sep: true, label: '' },
+        ...LANGS.map((l) => ({ label: l.name + check(saved === l.code), lead: <Flag lang={l.code} />, onClick: () => setLang(l.code) })),
+      ], 'right')}>
+        <Flag lang={cur} />
       </button>
       {menu.node}
     </>
@@ -117,43 +139,59 @@ function Header() {
   const menu = useMenu();
   const st = saveState.value;
   const v = view.value;
+  const hdr = useRef<HTMLElement>(null);
+  const [fit, setFit] = useState(0);
+  useEffect(() => {
+    // Labels have different lengths in each language: shrink the header step by step when it overflows.
+    const el = hdr.current; if (!el) return;
+    let level = 0;
+    const check = () => {
+      el.dataset.fit = '0'; level = 0;
+      while (el.scrollWidth > el.clientWidth + 1 && level < 3) { level++; el.dataset.fit = String(level); }
+      setFit(level);
+    };
+    check();
+    const ro = new ResizeObserver(check); ro.observe(el);
+    return () => ro.disconnect();
+  }, [!!s, s?.data.meta.name]);
   return (
-    <header class="header">
+    <header class="header" ref={hdr} data-fit={String(fit)}>
       <div class="brand"><Logo /><span>Rootlet</span></div>
-      {s && <button class="tree-switch" onClick={() => openModal({ type: 'trees' })} title="Mes arbres">
-        <span>{s.data.meta.name}</span><small>{s.data.persons.size.toLocaleString('fr')}</small><Icon name="chevDown" width={15} />
+      {s && <button class="tree-switch" onClick={() => openModal({ type: 'trees' })} title={tr('Mes arbres')}>
+        <span>{s.data.meta.name}</span><small>{fmtNum(s.data.persons.size)}</small><Icon name="chevDown" width={15} />
       </button>}
       {s && (
-        <nav class="views" aria-label="Vues">
+        <nav class="views" aria-label={tr('Vues')}>
           {VIEWS.map(([k, ic, l]) => <button class={v === k ? 'on' : ''} onClick={() => setView(k)} title={l}><Icon name={ic} /><span>{l}</span></button>)}
-          <button class={`secondary ${v === 'charts' ? 'on' : ''}`} onClick={() => setView('charts')} title="Graphiques à imprimer"><Icon name="print" /><span>Graphiques</span></button>
-          <button class={`secondary ${v === 'tools' ? 'on' : ''}`} onClick={() => setView('tools')} title="Outils"><Icon name="tools" /><span>Outils</span></button>
+          <button class={`secondary ${v === 'charts' ? 'on' : ''}`} onClick={() => setView('charts')} title={tr('Graphiques à imprimer')}><Icon name="print" /><span>{tr('Graphiques')}</span></button>
+          <button class={`secondary ${v === 'tools' ? 'on' : ''}`} onClick={() => setView('tools')} title={tr('Outils')}><Icon name="tools" /><span>{tr('Outils')}</span></button>
         </nav>
       )}
       {!s && <div style={{ flex: 1 }} />}
       <div class="hdr-right">
         {s && <>
           <SearchBox />
-          <span class={`save-state ${st === 'saving' ? 'saving' : ''}`} title={`Sauvegarde automatique ${storageWhere()}`}>
-            <i style={st === 'error' ? { background: 'var(--danger)' } : undefined} /><span>{st === 'saving' ? 'Enregistrement…' : st === 'error' ? 'Erreur' : 'Enregistré'}</span>
+          <span class={`save-state ${st === 'saving' ? 'saving' : ''}`} title={tr('Sauvegarde automatique {0}', storageWhere())}>
+            <i style={st === 'error' ? { background: 'var(--danger)' } : undefined} /><span>{st === 'saving' ? tr('Enregistrement…') : st === 'error' ? tr('Erreur') : tr('Enregistré')}</span>
           </span>
-          <button class="icon-btn" title={`Annuler${s.undoLabel() ? ' : ' + s.undoLabel() : ''} (Ctrl+Z)`} disabled={!s.canUndo()} onClick={undo}><Icon name="undo" /></button>
-          <button class="icon-btn" title="Rétablir (Ctrl+Y)" disabled={!s.canRedo()} onClick={redo}><Icon name="redo" /></button>
-          <button class="btn sm primary" onClick={() => openModal({ type: 'quickAdd', relation: 'person' })} title="Ajouter une personne non reliée"><Icon name="userPlus" /></button>
+          <button class="icon-btn" title={s.undoLabel() ? tr('Annuler : {0} (Ctrl+Z)', s.undoLabel()) : tr('Annuler (Ctrl+Z)')} disabled={!s.canUndo()} onClick={undo}><Icon name="undo" /></button>
+          <button class="icon-btn" title={tr('Rétablir (Ctrl+Y)')} disabled={!s.canRedo()} onClick={redo}><Icon name="redo" /></button>
+          <button class="btn sm primary" onClick={() => openModal({ type: 'quickAdd', relation: 'person' })} title={tr('Ajouter une personne non reliée')}><Icon name="userPlus" /></button>
         </>}
+        <LangButton />
         <ThemeButton />
-        <button class="icon-btn" title="Menu" onClick={(e) => menu.open(e, [
+        <button class="icon-btn" title={tr('Menu')} onClick={(e) => menu.open(e, [
           ...(s ? [
-            { label: 'Mes arbres', icon: 'tree', onClick: () => openModal({ type: 'trees' }) },
-            { label: 'Nouvel arbre', icon: 'plus', onClick: () => openModal({ type: 'newTree' }) },
+            { label: tr('Mes arbres'), icon: 'tree', onClick: () => openModal({ type: 'trees' }) },
+            { label: tr('Nouvel arbre'), icon: 'plus', onClick: () => openModal({ type: 'newTree' }) },
             { sep: true, label: '' },
-            { label: 'Importer un GEDCOM / une sauvegarde', icon: 'upload', onClick: () => openModal({ type: 'import' }) },
-            { label: 'Exporter / sauvegarder', icon: 'download', onClick: () => openModal({ type: 'export' }) },
-            ...(libraryPath.value ? [{ label: 'Ouvrir le dossier de mes arbres', icon: 'file', onClick: revealLibrary }] : []),
+            { label: tr('Importer un GEDCOM / une sauvegarde'), icon: 'upload', onClick: () => openModal({ type: 'import' }) },
+            { label: tr('Exporter / sauvegarder'), icon: 'download', onClick: () => openModal({ type: 'export' }) },
+            ...(libraryPath.value ? [{ label: tr('Ouvrir le dossier de mes arbres'), icon: 'file', onClick: revealLibrary }] : []),
             { sep: true, label: '' },
           ] : []),
-          { label: 'Paramètres', icon: 'settings', onClick: () => { settingsOpen.value = true; } },
-          { label: 'Aide et raccourcis', icon: 'keyboard', onClick: () => openModal({ type: 'help' }) },
+          { label: tr('Paramètres'), icon: 'settings', onClick: () => { settingsOpen.value = true; } },
+          { label: tr('Aide et raccourcis'), icon: 'keyboard', onClick: () => openModal({ type: 'help' }) },
         ], 'right')}><Icon name="menu" /></button>
       </div>
       {menu.node}
@@ -173,32 +211,33 @@ function Welcome() {
     <div class="welcome">
       <div class="welcome-card">
         <Logo size={64} />
-        <h1>Votre histoire familiale, chez vous.</h1>
-        <p class="lead">Rootlet est un logiciel d'arbre généalogique gratuit, sans compte et sans limite. Tout fonctionne hors ligne et vos données ne quittent jamais votre ordinateur.</p>
+        <h1>{tr('Votre histoire familiale, chez vous.')}</h1>
+        <p class="lead">{tr('Rootlet est un logiciel d\'arbre généalogique gratuit, sans compte et sans limite. Tout fonctionne hors ligne et vos données ne quittent jamais votre ordinateur.')}</p>
         <div class="choices">
           <div class="choice" onClick={() => openModal({ type: 'newTree' })} tabIndex={0}>
-            <div class="ic"><Icon name="plus" /></div><h3>Créer un arbre</h3><p>Commencez par vous-même, puis ajoutez parents, enfants, conjoints…</p>
+            <div class="ic"><Icon name="plus" /></div><h3>{tr('Créer un arbre')}</h3><p>{tr('Commencez par vous-même, puis ajoutez parents, enfants, conjoints…')}</p>
           </div>
           <div class="choice" onClick={pickFile} tabIndex={0}>
-            <div class="ic"><Icon name="upload" /></div><h3>Importer un GEDCOM</h3><p>Depuis MyHeritage, Geneanet, Ancestry, Heredis… ou une sauvegarde Rootlet.</p>
+            <div class="ic"><Icon name="upload" /></div><h3>{tr('Importer un GEDCOM')}</h3><p>{tr('Depuis MyHeritage, Geneanet, Ancestry, Heredis… ou une sauvegarde Rootlet.')}</p>
           </div>
           <div class="choice" onClick={() => void createSampleTree()} tabIndex={0}>
-            <div class="ic"><Icon name="sparkle" /></div><h3>Découvrir avec un exemple</h3><p>Explorez un arbre fictif de plusieurs centaines de personnes.</p>
+            <div class="ic"><Icon name="sparkle" /></div><h3>{tr('Découvrir avec un exemple')}</h3><p>{tr('Explorez un arbre fictif de plusieurs centaines de personnes.')}</p>
           </div>
         </div>
         {list.length > 0 && (
           <div class="trees-list">
-            <div class="lbl" style={{ marginBottom: 8 }}>Mes arbres</div>
+            <div class="lbl" style={{ marginBottom: 8 }}>{tr('Mes arbres')}</div>
             {list.map((t) => (
               <div class="tree-item" onClick={() => void openTree(t.id)}>
                 <div class="ti-ic"><Icon name="tree" /></div>
-                <div class="grow"><b>{t.name}</b><small>{t.count.toLocaleString('fr')} personnes · modifié le {new Date(t.updated).toLocaleDateString('fr')}</small></div>
+                <div class="grow"><b>{t.name}</b><small>{trn(t.count, '{0} personne', '{0} personnes')} · {tr('modifié le {0}', fmtDay(t.updated))}</small></div>
                 <Icon name="chevRight" width={18} />
               </div>
             ))}
           </div>
         )}
-        <div class="privacy-note"><Icon name="lock" width={14} />Données stockées uniquement {storageWhere()} · aucune connexion requise</div>
+        <div class="privacy-note"><Icon name="lock" width={14} />{tr('Données stockées uniquement {0} · aucune connexion requise', storageWhere())}</div>
+        <LangPicker compact />
       </div>
     </div>
   );
@@ -209,10 +248,10 @@ function EmptyTree() {
     <div class="welcome">
       <div class="welcome-card">
         <Logo size={56} />
-        <h1 style={{ fontSize: 30 }}>Un arbre tout neuf</h1>
-        <p class="lead">Ajoutez la première personne : vous-même, ou l'ancêtre par lequel vous voulez commencer.</p>
-        <button class="btn primary" style={{ height: 44, padding: '0 22px', fontSize: 15 }} onClick={() => openModal({ type: 'quickAdd', relation: 'person' })}><Icon name="userPlus" />Ajouter la première personne</button>
-        <div style={{ marginTop: 14 }}><button class="link-btn" onClick={() => openModal({ type: 'import' })}>ou importer un fichier GEDCOM</button></div>
+        <h1 style={{ fontSize: 30 }}>{tr('Un arbre tout neuf')}</h1>
+        <p class="lead">{tr('Ajoutez la première personne : vous-même, ou l\'ancêtre par lequel vous voulez commencer.')}</p>
+        <button class="btn primary" style={{ height: 44, padding: '0 22px', fontSize: 15 }} onClick={() => openModal({ type: 'quickAdd', relation: 'person' })}><Icon name="userPlus" />{tr('Ajouter la première personne')}</button>
+        <div style={{ marginTop: 14 }}><button class="link-btn" onClick={() => openModal({ type: 'import' })}>{tr('ou importer un fichier GEDCOM')}</button></div>
       </div>
     </div>
   );
@@ -303,7 +342,7 @@ export function App() {
         {toasts.value.map((t) => <div class={`toast ${t.kind ?? ''}`}>{t.text}{t.action && <button onClick={() => { t.action!.run(); toasts.value = toasts.value.filter((x) => x.id !== t.id); }}>{t.action.label}</button>}</div>)}
       </div>
       {loading.value && <div class="modal-bg" style={{ zIndex: 150 }}><div class="popover" style={{ position: 'static', display: 'flex', gap: 12, alignItems: 'center', padding: '16px 20px' }}><span class="spinner" />{loading.value}</div></div>}
-      {dragging && <div class="global-drop">Déposez le fichier pour l'importer</div>}
+      {dragging && <div class="global-drop">{tr('Déposez le fichier pour l\'importer')}</div>}
       {addOverlay.value && null}
     </>
   );

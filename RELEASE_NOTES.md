@@ -1,39 +1,35 @@
-## Rootlet, logiciel de généalogie gratuit et hors ligne
+## Rootlet, free and offline family tree software
 
-Rootlet est maintenant **un vrai logiciel à installer** pour Windows, macOS et Linux. Vos arbres sont enregistrés automatiquement sous forme de fichiers dans `Documents/Rootlet`.
+Rootlet is a **real desktop program** for Windows, macOS and Linux. Your trees are saved automatically as files in `Documents/Rootlet`.
 
-### Quel fichier télécharger ?
+### Which file should I download?
 
-| Système | Fichier |
+| System | File |
 |---|---|
-| **Windows 10 / 11** | `Rootlet_…_x64-setup.exe` (recommandé) ou `…_x64_fr-FR.msi` |
-| **macOS** (Intel et Apple Silicon) | `Rootlet_…_universal.dmg` |
-| **Linux** | `….AppImage`, `….deb` (Ubuntu, Debian) ou `….rpm` (Fedora) |
-| **Sans installation** | `Rootlet.html`, à ouvrir dans un navigateur |
+| **Windows 10 / 11** | `Rootlet_…_x64-setup.exe` (recommended) or `…_x64_en-US.msi` |
+| **macOS** (Intel and Apple Silicon) | `Rootlet_…_universal.dmg` |
+| **Linux** | `….AppImage`, `….deb` (Ubuntu, Debian) or `….rpm` (Fedora) |
+| **No installation** | `Rootlet.html`, to open in a browser |
 
-> Les installeurs ne sont pas encore signés numériquement. Sur **Windows**, si « Windows a protégé votre ordinateur » s'affiche, cliquez sur **Informations complémentaires → Exécuter quand même**. Sur **macOS**, faites un **clic droit → Ouvrir** au premier lancement.
+> The installers are not digitally signed yet. On **Windows**, if "Windows protected your PC" appears, click **More info → Run anyway**. On **macOS**, **right-click → Open** the first time.
 
-### 1.2.1 : nouveau logo
-- Nouvelle icône Rootlet (une pousse et ses racines) dans l'application, les installeurs, le menu Démarrer, le Dock et le navigateur
+### New in 1.3: Rootlet speaks your language 🇬🇧 🇫🇷 🇪🇸 🇩🇪 🇮🇹 🇵🇹 🇵🇱
+- The whole interface is available in **English, French, Spanish, German, Italian, Portuguese and Polish**
+- Rootlet opens in your device language (English otherwise); switch at any time with the **flag button**, on the welcome screen or in Settings
+- Dates, month names, plurals, relationship names (1st cousin once removed, Urgroßvater, prima segunda…) and printed charts and maps follow the chosen language
+- Dates can be typed in any of these languages ("about 1850", "um 1850", "hacia 1850"…)
+- The Windows installer is multilingual
+- New trees are stored in `Documents/Rootlet/Trees` (existing `Arbres` folders keep working)
 
-### Nouveautés de la 1.2 : la carte de la famille
-- Nouvelle vue **Carte** (touche `6`) sur fond OpenStreetMap : où votre famille est née, s'est mariée et est décédée
-- Filtres : naissances, mariages, décès, autres faits, période, et lignée directe uniquement (sans frères, sœurs, oncles ni tantes), lignée directe et descendants, famille élargie ou tout l'arbre
-- Épingles avec le nombre d'événements, carte de chaleur, courbes de migration parents → enfants
-- Fonds épuré, plan et satellite, liste des lieux par pays, détail des personnes de chaque lieu
-- Localisation automatique des lieux, correction par recherche ou par clic sur la carte, coordonnées GEDCOM `MAP` importées et exportées
-- Carte à imprimer en A4 ou A3, style épuré ou satellite, en PDF ou en PNG haute définition
+### Recent features
+- **Family map** (1.2): OpenStreetMap map of births, marriages and deaths, direct-line filter, pins, heatmap, migrations, printable in clean or satellite style
+- **New logo** (1.2.1)
+- Family view with unlimited generations, pedigree, descendant, fan and list views
+- "+" buttons, full person profiles with 40+ event types, photos, sources, undo and redo
+- GEDCOM import and export (MyHeritage, Geneanet, Ancestry, Heredis, Ahnenblatt, Ancestris, Gramps…)
+- Consistency checker, missing facts, duplicates, relationship calculator, statistics
+- Printable charts: ancestor, descendant, hourglass, sunburst and circular, as PDF, PNG or SVG
 
-### Nouveautés de la 1.1
-- Application de bureau légère (Tauri) avec un installeur pour chaque système
-- Arbres enregistrés automatiquement en fichiers `.rootlet` (photos comprises) dans `Documents/Rootlet/Arbres`, avec une corbeille pour les arbres supprimés
-- Fenêtres « Enregistrer sous » natives pour les exports GEDCOM, les sauvegardes et les images
-- Un double-clic sur un fichier `.ged` ou `.rootlet` l'ouvre dans Rootlet
-- Thème clair, sombre ou selon le système
+---
 
-### Rappel des fonctionnalités
-- Vues famille (générations illimitées), ascendance, descendance, éventail et liste
-- Boutons « + », fiches complètes avec plus de 40 types d'événements, photos, sources, annuler et rétablir
-- Import et export GEDCOM (MyHeritage, Geneanet, Ancestry, Heredis, Ahnenblatt, Ancestris, Gramps…)
-- Vérificateur de cohérence, faits manquants, doublons, lien de parenté, statistiques
-- Arbres à imprimer : ascendant, descendant, sablier, solaire et circulaire, en PDF, PNG ou SVG
+**En français :** Rootlet est maintenant disponible en 7 langues (anglais, français, espagnol, allemand, italien, portugais, polonais). Il suit la langue de votre appareil et se change avec le bouton drapeau. Les dates, les liens de parenté et les impressions suivent la langue choisie.

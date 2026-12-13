@@ -13,7 +13,7 @@
     "windows": [
       {
         "label": "main",
-        "title": "Rootlet · Arbre généalogique",
+        "title": "Rootlet · Family tree",
         "width": 1280,
         "height": 820,
         "maximized": true,
@@ -34,8 +34,8 @@
     "homepage": "https://github.com/JosiolaMenace/Rootlet",
     "copyright": "Rootlet · licence MIT",
     "category": "Productivity",
-    "shortDescription": "Logiciel d'arbre généalogique gratuit et hors ligne",
-    "longDescription": "Rootlet est un logiciel de généalogie gratuit, hors ligne et sans compte : arbre interactif, fiches individuelles, import/export GEDCOM et graphiques imprimables modernes.",
+    "shortDescription": "Free, offline family tree software",
+    "longDescription": "Rootlet is free, offline genealogy software with no account: interactive family tree, person profiles, GEDCOM import/export, family map and modern printable charts. Available in English, French, Spanish, German, Italian, Portuguese and Polish.",
     "icon": [
       "icons/32x32.png",
       "icons/128x128.png",
@@ -44,21 +44,53 @@
       "icons/icon.ico"
     ],
     "fileAssociations": [
-      { "ext": ["ged", "gedcom"], "name": "GEDCOM", "description": "Arbre généalogique GEDCOM", "role": "Editor", "mimeType": "application/x-gedcom" },
-      { "ext": ["rootlet"], "name": "Rootlet", "description": "Arbre généalogique Rootlet", "role": "Editor", "mimeType": "application/x-rootlet" }
+      {
+        "ext": [
+          "ged",
+          "gedcom"
+        ],
+        "name": "GEDCOM",
+        "description": "GEDCOM family tree",
+        "role": "Editor",
+        "mimeType": "application/x-gedcom"
+      },
+      {
+        "ext": [
+          "rootlet"
+        ],
+        "name": "Rootlet",
+        "description": "Rootlet family tree",
+        "role": "Editor",
+        "mimeType": "application/x-rootlet"
+      }
     ],
     "windows": {
       "nsis": {
         "installMode": "currentUser",
-        "languages": ["French", "English"],
+        "languages": [
+          "English",
+          "French",
+          "Spanish",
+          "German",
+          "Italian",
+          "Portuguese",
+          "Polish"
+        ],
         "displayLanguageSelector": false,
         "installerIcon": "icons/icon.ico"
       },
-      "wix": { "language": "fr-FR" }
+      "wix": {
+        "language": "en-US"
+      }
     },
-    "macOS": { "minimumSystemVersion": "10.15", "signingIdentity": "-" },
+    "macOS": {
+      "minimumSystemVersion": "10.15",
+      "signingIdentity": "-"
+    },
     "linux": {
-      "deb": { "section": "misc" }
+      "deb": {
+        "section": "misc"
+      }
     }
   }
 }

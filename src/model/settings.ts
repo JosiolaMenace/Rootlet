@@ -1,5 +1,6 @@
 // User preferences, persisted in localStorage.
 import type { Person } from './types';
+import { tr, currentLocale } from '../i18n';
 
 export interface Settings {
   theme: 'light' | 'dark' | 'auto';
@@ -77,7 +78,7 @@ export function onSettings(fn: () => void) { listeners.add(fn); return () => { l
 
 export function surnameOf(p: Person): string {
   const s = p.surname || '';
-  return current.surnameUpper ? s.toLocaleUpperCase('fr') : s;
+  return current.surnameUpper ? s.toLocaleUpperCase(currentLocale()) : s;
 }
 
 export function displayName(p: Person | undefined): string {
@@ -86,7 +87,7 @@ export function displayName(p: Person | undefined): string {
   const s = surnameOf(p);
   let n = current.nameOrder === 'surname' ? [s, g].filter(Boolean).join(' ') : [g, s].filter(Boolean).join(' ');
   if (p.suffix) n += ' ' + p.suffix;
-  return n.trim() || 'Sans nom';
+  return n.trim() || tr('Sans nom');
 }
 
 export function initials(p: Person): string {

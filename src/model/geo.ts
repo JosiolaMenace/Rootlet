@@ -1,6 +1,7 @@
 // Places, coordinates and online geocoding (OpenStreetMap Nominatim, Photon as fallback).
 import type { PlaceGeo, TreeData } from './types';
 import { norm } from './search';
+import { tr } from '../i18n';
 
 export function placeGeo(d: TreeData, place?: string): PlaceGeo | undefined {
   if (!place) return undefined;
@@ -23,7 +24,7 @@ export function usedPlaces(d: TreeData): Map<string, number> {
 export function countryOf(place: string, g?: PlaceGeo): string {
   if (g?.country) return g.country;
   const parts = place.split(',').map((s) => s.trim()).filter(Boolean);
-  return parts.length > 1 ? parts[parts.length - 1] : 'Autres lieux';
+  return parts.length > 1 ? parts[parts.length - 1] : tr('Autres lieux');
 }
 
 /** Short display name: the first component ("Arleux, Nord, Hauts-de-France, France" → "Arleux"). */

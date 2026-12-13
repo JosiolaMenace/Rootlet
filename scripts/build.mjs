@@ -24,21 +24,21 @@ const iconData = 'data:image/svg+xml,' + encodeURIComponent(icon);
 
 function page({ pwa }) {
   return `<!doctype html>
-<html lang="fr">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Rootlet · Arbre généalogique</title>
-<meta name="description" content="Rootlet : arbre généalogique gratuit, hors ligne et sans compte. Import/export GEDCOM.">
+<title>Rootlet · Family tree</title>
+<meta name="description" content="Rootlet: free, offline family tree software with no account. GEDCOM import/export, printable charts, family map.">
 <meta name="theme-color" content="#2c7a63">
 <link rel="icon" href="${pwa ? 'icon.svg' : iconData}">
 ${pwa ? '<link rel="manifest" href="manifest.webmanifest">\n<link rel="apple-touch-icon" href="icon-192.png">' : ''}
-<script>try{var t=(JSON.parse(localStorage.getItem('rootlet.settings.v1')||'{}').theme)||'auto';document.documentElement.dataset.theme=(t==='dark'||(t==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches))?'dark':'light'}catch(e){}</script>
+<script>try{var L=['en','fr','es','de','it','pt','pl'],l=localStorage.getItem('rootlet.lang');if(L.indexOf(l)<0){l='en';var n=navigator.languages||[navigator.language];for(var i=0;i<n.length;i++){var c=String(n[i]||'').toLowerCase().split('-')[0];if(L.indexOf(c)>=0){l=c;break}}}document.documentElement.lang=l}catch(e){}try{var t=(JSON.parse(localStorage.getItem('rootlet.settings.v1')||'{}').theme)||'auto';document.documentElement.dataset.theme=(t==='dark'||(t==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches))?'dark':'light'}catch(e){}</script>
 <style>${css}</style>
 </head>
 <body>
 <div id="app"></div>
-<noscript>Rootlet a besoin de JavaScript pour fonctionner.</noscript>
+<noscript>Rootlet needs JavaScript to run.</noscript>
 <script>${js.replace(/<\/script/gi, '<\\/script')}</script>
 </body>
 </html>
@@ -54,8 +54,8 @@ mkdirSync('dist/web', { recursive: true });
 writeFileSync('dist/web/index.html', page({ pwa: true }));
 writeFileSync('dist/web/icon.svg', icon);
 writeFileSync('dist/web/manifest.webmanifest', JSON.stringify({
-  name: 'Rootlet · Arbre généalogique', short_name: 'Rootlet', lang: 'fr', start_url: './', scope: './', display: 'standalone',
-  background_color: '#f6f6f3', theme_color: '#2c7a63', description: 'Arbre généalogique gratuit, hors ligne et sans compte.',
+  name: 'Rootlet · Family tree', short_name: 'Rootlet', lang: 'en', start_url: './', scope: './', display: 'standalone',
+  background_color: '#f6f6f3', theme_color: '#2c7a63', description: 'Free, offline family tree software with no account.',
   icons: [
     { src: 'icon.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any' },
     { src: 'icon-192.png', sizes: '192x192', type: 'image/png' },

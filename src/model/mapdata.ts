@@ -3,22 +3,23 @@ import type { Person, TreeData } from './types';
 import { childrenOf, parentsOf, siblingsOf, spousesOf, unionsOf } from './relations';
 import { yearNum } from './dates';
 import { countryOf, hasCoords, sameSpotKey, shortPlace } from './geo';
+import { tr } from '../i18n';
 
 export type Scope = 'ancestors' | 'direct' | 'extended' | 'all';
 export type Cat = 'birth' | 'marriage' | 'death' | 'other';
 export const CATS: { key: Cat; label: string; color: string }[] = [
-  { key: 'birth', label: 'Naissances', color: '#2f9e6e' },
-  { key: 'marriage', label: 'Mariages', color: '#d4892a' },
-  { key: 'death', label: 'Décès', color: '#6b5bd6' },
-  { key: 'other', label: 'Autres (domicile, métier…)', color: '#3f7fc9' },
+  { key: 'birth', label: tr('Naissances'), color: '#2f9e6e' },
+  { key: 'marriage', label: tr('Mariages'), color: '#d4892a' },
+  { key: 'death', label: tr('Décès'), color: '#6b5bd6' },
+  { key: 'other', label: tr('Autres (domicile, métier…)'), color: '#3f7fc9' },
 ];
 export const CAT_COLOR: Record<Cat, string> = Object.fromEntries(CATS.map((c) => [c.key, c.color])) as Record<Cat, string>;
 
 export const SCOPES: { key: Scope; label: string; hint: string }[] = [
-  { key: 'ancestors', label: 'Lignée directe (ancêtres)', hint: 'La personne et ses ancêtres directs, sans frères, sœurs, oncles ni tantes' },
-  { key: 'direct', label: 'Lignée directe et descendants', hint: 'Ancêtres directs, enfants, petits-enfants…' },
-  { key: 'extended', label: 'Famille élargie', hint: 'Avec frères et sœurs, oncles et tantes, conjoints' },
-  { key: 'all', label: "Tout l'arbre", hint: "Toutes les personnes de l'arbre" },
+  { key: 'ancestors', label: tr('Lignée directe (ancêtres)'), hint: tr('La personne et ses ancêtres directs, sans frères, sœurs, oncles ni tantes') },
+  { key: 'direct', label: tr('Lignée directe et descendants'), hint: tr('Ancêtres directs, enfants, petits-enfants…') },
+  { key: 'extended', label: tr('Famille élargie'), hint: tr('Avec frères et sœurs, oncles et tantes, conjoints') },
+  { key: 'all', label: tr('Tout l\'arbre'), hint: tr('Toutes les personnes de l\'arbre') },
 ];
 
 const BIRTH = new Set(['BIRT', 'CHR', 'BAPM']);

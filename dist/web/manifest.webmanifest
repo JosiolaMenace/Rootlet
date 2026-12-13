@@ -1,13 +1,13 @@
 {
-  "name": "Rootlet · Arbre généalogique",
+  "name": "Rootlet · Family tree",
   "short_name": "Rootlet",
-  "lang": "fr",
+  "lang": "en",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "background_color": "#f6f6f3",
   "theme_color": "#2c7a63",
-  "description": "Arbre généalogique gratuit, hors ligne et sans compte.",
+  "description": "Free, offline family tree software with no account.",
   "icons": [
     {
       "src": "icon.svg",

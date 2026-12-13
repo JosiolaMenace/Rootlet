@@ -502,7 +502,7 @@ textarea.input { height: auto; min-height: 90px; padding: 9px 11px; resize: vert
 .md-ref b { display: block; font-weight: 600; font-size: 13.5px; }
 .md-ref small { color: var(--text-2); font-size: 12px; display: block; }
 .md-f { padding: 10px 14px; border-top: 1px solid var(--border); display: flex; flex-wrap: wrap; gap: 6px; }
-.hint { z-index: 450; }
+.map-wrap .hint { z-index: 450; }
 .rl-heat { transition: opacity .2s; }
 
 @media (max-width: 1640px) {
@@ -536,3 +536,23 @@ textarea.input { height: auto; min-height: 90px; padding: 9px 11px; resize: vert
   body { overflow: visible; background: #fff; }
   #app > *:not(.print-area) { display: none !important; }
 }
+
+/* language picker */
+.flag { display: inline-flex; width: 20px; height: 14px; border-radius: 3px; overflow: hidden; flex: none; box-shadow: 0 0 0 1px rgba(0,0,0,.12); }
+.flag svg { display: block; }
+.lang-picker { display: flex; flex-wrap: wrap; gap: 6px; }
+.lang-picker button { display: inline-flex; align-items: center; gap: 7px; padding: 6px 10px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font: inherit; font-size: 13px; cursor: pointer; transition: background .15s, border-color .15s; }
+.lang-picker button:hover { background: var(--surface-2); }
+.lang-picker button.on { border-color: var(--accent); background: var(--accent-soft); color: var(--accent-2); font-weight: 600; }
+.lang-picker.compact { justify-content: center; margin-top: 18px; }
+.lang-picker.compact button { padding: 4px 9px; font-size: 12.5px; }
+.menu button .flag { margin-right: 2px; }
+
+/* header shrinking when labels are long (see Header) */
+.header[data-fit="1"] .save-state span, .header[data-fit="2"] .save-state span, .header[data-fit="3"] .save-state span { display: none; }
+.header[data-fit="1"] .search { width: 140px; }
+.header[data-fit="1"] .tree-switch { max-width: 150px; }
+.header[data-fit="2"] .views button span, .header[data-fit="3"] .views button span { display: none; }
+.header[data-fit="2"] .search { width: 170px; }
+.header[data-fit="3"] .search { width: 130px; }
+.header[data-fit="3"] .tree-switch { max-width: 140px; }

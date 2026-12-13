@@ -9,6 +9,7 @@ import { formatDate, sortKey } from '../model/dates';
 import { norm, searchPersons } from '../model/search';
 import type { Person } from '../model/types';
 import { addMenuItems, moreMenuItems } from './panel';
+import { tr, fmtNum, fmtDay, currentLocale } from '../i18n';
 
 type SortKey = 'surname' | 'given' | 'birth' | 'death' | 'bplace' | 'dplace' | 'updated';
 const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
@@ -37,7 +38,7 @@ export function ListView() {
     });
     if (sex !== 'all') list = list.filter((p) => p.sex === sex);
     if (life !== 'all') list = list.filter((p) => (life === 'dead' ? p.deceased : !p.deceased));
-    const coll = new Intl.Collator('fr', { sensitivity: 'base' });
+    const coll = new Intl.Collator(currentLocale(), { sensitivity: 'base' });
     const key = (p: Person): string | number | undefined => {
       switch (sort) {
         case 'surname': return (p.surname || '￿') + ' ' + p.given;
@@ -86,33 +87,33 @@ export function ListView() {
       <div class="list-wrap" ref={box} onScroll={(e) => setScroll((e.target as HTMLElement).scrollTop)}>
         <div class="list-inner">
           <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 14, flexWrap: 'wrap' }}>
-            <h1 style={{ margin: 0, fontSize: 22, letterSpacing: '-.02em', flex: 1 }}>Toutes les personnes <span class="muted" style={{ fontWeight: 500, fontSize: 15 }}>· {rows.length.toLocaleString('fr')}{rows.length !== s.data.persons.size ? ` sur ${s.data.persons.size.toLocaleString('fr')}` : ''}</span></h1>
+            <h1 style={{ margin: 0, fontSize: 22, letterSpacing: '-.02em', flex: 1 }}>{tr('Toutes les personnes')} <span class="muted" style={{ fontWeight: 500, fontSize: 15 }}>· {fmtNum(rows.length)}{rows.length !== s.data.persons.size ? tr(' sur {0}', fmtNum(s.data.persons.size)) : ''}</span></h1>
             <div class="search" style={{ width: 280 }}>
               <Icon name="search" />
-              <input placeholder="Filtrer la liste…" value={q} onInput={(e) => setQ((e.target as HTMLInputElement).value)} />
+              <input placeholder={tr('Filtrer la liste…')} value={q} onInput={(e) => setQ((e.target as HTMLInputElement).value)} />
             </div>
-            <button class="btn" onClick={() => openModal({ type: 'quickAdd', relation: 'person' })}><Icon name="userPlus" />Nouvelle personne</button>
+            <button class="btn" onClick={() => openModal({ type: 'quickAdd', relation: 'person' })}><Icon name="userPlus" />{tr('Nouvelle personne')}</button>
           </div>
           <div class="chip-filter">
             <div class="seg">
-              {([['all', 'Tous'], ['M', 'Hommes'], ['F', 'Femmes'], ['U', 'Inconnu']] as const).map(([k, l]) => <button class={sex === k ? 'on' : ''} onClick={() => setSex(k)}>{l}</button>)}
+              {([['all', tr('Tous')], ['M', tr('Hommes')], ['F', tr('Femmes')], ['U', tr('Inconnu')]] as const).map(([k, l]) => <button class={sex === k ? 'on' : ''} onClick={() => setSex(k)}>{l}</button>)}
             </div>
             <div class="seg">
-              {([['all', 'Tous'], ['living', 'En vie'], ['dead', 'Décédés']] as const).map(([k, l]) => <button class={life === k ? 'on' : ''} onClick={() => setLife(k)}>{l}</button>)}
+              {([['all', tr('Tous')], ['living', tr('En vie')], ['dead', tr('Décédés')]] as const).map(([k, l]) => <button class={life === k ? 'on' : ''} onClick={() => setLife(k)}>{l}</button>)}
             </div>
           </div>
           <div class="letters">
-            <button class={!letter ? 'on' : ''} style={{ width: 'auto', padding: '0 10px' }} onClick={() => setLetter(null)}>Tous</button>
+            <button class={!letter ? 'on' : ''} style={{ width: 'auto', padding: '0 10px' }} onClick={() => setLetter(null)}>{tr('Tous')}</button>
             {LETTERS.map((l) => <button class={letter === l ? 'on' : ''} onClick={() => setLetter(letter === l ? null : l)}>{l}</button>)}
-            <button class={letter === '#' ? 'on' : ''} title="Autres" onClick={() => setLetter(letter === '#' ? null : '#')}>#</button>
-            <button class={letter === '?' ? 'on' : ''} title="Nom inconnu" onClick={() => setLetter(letter === '?' ? null : '?')}>?</button>
+            <button class={letter === '#' ? 'on' : ''} title={tr('Autres')} onClick={() => setLetter(letter === '#' ? null : '#')}>#</button>
+            <button class={letter === '?' ? 'on' : ''} title={tr('Nom inconnu')} onClick={() => setLetter(letter === '?' ? null : '?')}>?</button>
           </div>
           <div class="ptable" ref={tableTop}>
             <div class="th">
-              <div style={{ display: 'flex', gap: 14 }}>{head('surname', 'Nom')}{head('given', 'Prénom')}</div>
-              <div style={{ display: 'flex', gap: 14 }}>{head('birth', 'Naissance')}{head('bplace', 'Lieu')}</div>
-              <div class="hide-sm" style={{ display: 'flex', gap: 14 }}>{head('death', 'Décès')}{head('dplace', 'Lieu')}</div>
-              <div class="hide-sm">{head('updated', 'Modifié')}</div>
+              <div style={{ display: 'flex', gap: 14 }}>{head('surname', tr('Nom'))}{head('given', tr('Prénom'))}</div>
+              <div style={{ display: 'flex', gap: 14 }}>{head('birth', tr('Naissance'))}{head('bplace', tr('Lieu'))}</div>
+              <div class="hide-sm" style={{ display: 'flex', gap: 14 }}>{head('death', tr('Décès'))}{head('dplace', tr('Lieu'))}</div>
+              <div class="hide-sm">{head('updated', tr('Modifié'))}</div>
               <div />
             </div>
             <div style={{ height: rows.length * ROW, position: 'relative' }}>
@@ -124,15 +125,15 @@ export function ListView() {
                     <div class="cell-name">
                       <Avatar p={p} size={36} />
                       <div style={{ minWidth: 0 }}><b>{surnameOf(p) ? <>{p.given} <span style={{ fontWeight: 700 }}>{surnameOf(p)}</span></> : displayName(p)}</b>
-                        <small class="muted" style={{ fontSize: 12 }}>{p.sex === 'M' ? 'Homme' : p.sex === 'F' ? 'Femme' : 'Sexe inconnu'}{p.deceased ? ' · décédé' + (p.sex === 'F' ? 'e' : '') : ''}</small></div>
+                        <small class="muted" style={{ fontSize: 12 }}>{p.sex === 'M' ? tr('Homme') : p.sex === 'F' ? tr('Femme') : tr('Sexe inconnu')}{p.deceased ? (p.sex === 'F' ? tr(' · décédée') : tr(' · décédé')) : ''}</small></div>
                     </div>
                     {fmtEv(birthEvent(p))}
                     <div class="hide-sm">{fmtEv(deathEvent(p))}</div>
-                    <div class="cell hide-sm muted">{new Date(p.updated).toLocaleDateString('fr')}</div>
+                    <div class="cell hide-sm muted">{fmtDay(p.updated)}</div>
                     <div onClick={(e) => e.stopPropagation()}>
-                      <button class="icon-btn sm" aria-label="Actions" onClick={(e) => menu.open(e, [
-                        { label: 'Voir dans l’arbre', icon: 'family', onClick: () => { setRoot(p.id); setView('family'); } },
-                        { label: 'Modifier', icon: 'edit', onClick: () => openModal({ type: 'person', pid: p.id }) },
+                      <button class="icon-btn sm" aria-label={tr('Actions')} onClick={(e) => menu.open(e, [
+                        { label: tr('Voir dans l’arbre'), icon: 'family', onClick: () => { setRoot(p.id); setView('family'); } },
+                        { label: tr('Modifier'), icon: 'edit', onClick: () => openModal({ type: 'person', pid: p.id }) },
                         { sep: true, label: '' },
                         ...addMenuItems(p),
                         { sep: true, label: '' },
@@ -143,7 +144,7 @@ export function ListView() {
                 );
               })}
             </div>
-            {!rows.length && <div class="empty-res" style={{ padding: 40 }}>Aucune personne ne correspond à ces filtres.</div>}
+            {!rows.length && <div class="empty-res" style={{ padding: 40 }}>{tr('Aucune personne ne correspond à ces filtres.')}</div>}
           </div>
         </div>
       </div>

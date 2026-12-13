@@ -5,9 +5,10 @@ import type { Person } from '../model/types';
 import { displayName, initials } from '../model/settings';
 import { closeModal, store, version } from '../state';
 import { Icon } from './icons';
-import { FR_MONTHS, QUALIFIER_LABELS, fromParts, toParts, type DateParts } from '../model/dates';
+import { monthNames, QUALIFIER_LABELS, fromParts, toParts, type DateParts } from '../model/dates';
 import { allPlaces, searchPersons } from '../model/search';
 import { lifeSpan } from '../model/relations';
+import { tr } from '../i18n';
 
 export function Avatar({ p, size = 40 }: { p?: Person; size?: number }) {
   const s = store.value;
@@ -29,7 +30,7 @@ export function Modal({ title, children, footer, wide, onClose, icon }: { title:
   return (
     <div class="modal-bg" onMouseDown={(e) => { if (e.target === e.currentTarget) close(); }}>
       <div class={`modal ${wide === 'x' ? 'xwide' : wide ? 'wide' : ''}`} role="dialog" aria-modal="true">
-        <div class="modal-h">{icon}<h2>{title}</h2><button class="icon-btn" onClick={close} aria-label="Fermer"><Icon name="x" /></button></div>
+        <div class="modal-h">{icon}<h2>{title}</h2><button class="icon-btn" onClick={close} aria-label={tr('Fermer')}><Icon name="x" /></button></div>
         {children}
         {footer && <div class="modal-f">{footer}</div>}
       </div>
@@ -37,7 +38,7 @@ export function Modal({ title, children, footer, wide, onClose, icon }: { title:
   );
 }
 
-export interface MenuItem { label: string; icon?: string; onClick?: () => void; danger?: boolean; sep?: boolean; header?: boolean; disabled?: boolean }
+export interface MenuItem { label: string; lead?: ComponentChildren; icon?: string; onClick?: () => void; danger?: boolean; sep?: boolean; header?: boolean; disabled?: boolean }
 
 /** Simple positioned menu anchored to a DOMRect. */
 export function PopMenu({ anchor, items, onClose, align = 'left' }: { anchor: DOMRect; items: MenuItem[]; onClose: () => void; align?: 'left' | 'right' }) {
@@ -64,7 +65,7 @@ export function PopMenu({ anchor, items, onClose, align = 'left' }: { anchor: DO
     <div class="menu" ref={ref} style={pos}>
       {items.map((it, i) => it.sep ? <hr key={i} /> : it.header ? <div class="mh" key={i}>{it.label}</div> : (
         <button key={i} class={it.danger ? 'danger' : ''} disabled={it.disabled} onClick={() => { onClose(); it.onClick?.(); }}>
-          {it.icon && <Icon name={it.icon} />}{it.label}
+          {it.lead}{it.icon && <Icon name={it.icon} />}{it.label}
         </button>
       ))}
     </div>
@@ -113,13 +114,13 @@ export function DateInput({ value, onChange }: { value?: string; onChange: (v: s
   const days = Array.from({ length: 31 }, (_, i) => String(i + 1));
   const DM = ({ d, m, y, k }: { d: string; m: string; y: string; k: '' | '2' }) => (
     <>
-      <select class="select" aria-label="Jour" value={d} onChange={(e) => upd({ ['day' + k]: (e.target as HTMLSelectElement).value } as any)}>
-        <option value="">Jour</option>{days.map((x) => <option value={x}>{x}</option>)}
+      <select class="select" aria-label={tr('Jour')} value={d} onChange={(e) => upd({ ['day' + k]: (e.target as HTMLSelectElement).value } as any)}>
+        <option value="">{tr('Jour')}</option>{days.map((x) => <option value={x}>{x}</option>)}
       </select>
-      <select class="select" aria-label="Mois" value={m} onChange={(e) => upd({ ['month' + k]: (e.target as HTMLSelectElement).value } as any)}>
-        <option value="">Mois</option>{FR_MONTHS.map((x, i) => <option value={String(i + 1)}>{x}</option>)}
+      <select class="select" aria-label={tr('Mois')} value={m} onChange={(e) => upd({ ['month' + k]: (e.target as HTMLSelectElement).value } as any)}>
+        <option value="">{tr('Mois')}</option>{monthNames().map((x, i) => <option value={String(i + 1)}>{x}</option>)}
       </select>
-      <input class="input" aria-label="Année" inputMode="numeric" placeholder="Année" value={y}
+      <input class="input" aria-label={tr('Année')} inputMode="numeric" placeholder={tr('Année')} value={y}
         onInput={(e) => upd({ ['year' + k]: (e.target as HTMLInputElement).value.replace(/[^\d-]/g, '').slice(0, 5) } as any)} />
     </>
   );
@@ -130,21 +131,21 @@ export function DateInput({ value, onChange }: { value?: string; onChange: (v: s
         <select class="select" value={parts.q} onChange={(e) => upd({ q: (e.target as HTMLSelectElement).value as any })}>
           {QUALIFIER_LABELS.map(([q, l]) => <option value={q}>{l}</option>)}
         </select>
-        <input class="input" value={parts.phrase} placeholder="ex. pendant la guerre" onInput={(e) => upd({ phrase: (e.target as HTMLInputElement).value })} />
+        <input class="input" value={parts.phrase} placeholder={tr('ex. pendant la guerre')} onInput={(e) => upd({ phrase: (e.target as HTMLInputElement).value })} />
       </div>
     );
   }
   return (
     <div style={{ display: 'grid', gap: 6 }}>
       <div class="date-in">
-        <select class="select" value={parts.q} aria-label="Précision" onChange={(e) => upd({ q: (e.target as HTMLSelectElement).value as any })}>
+        <select class="select" value={parts.q} aria-label={tr('Précision')} onChange={(e) => upd({ q: (e.target as HTMLSelectElement).value as any })}>
           {QUALIFIER_LABELS.map(([q, l]) => <option value={q}>{l}</option>)}
         </select>
         {DM({ d: parts.day, m: parts.month, y: parts.year, k: '' })}
       </div>
       {range && (
         <div class="date-in">
-          <span class="muted" style={{ alignSelf: 'center', textAlign: 'right', paddingRight: 8 }}>{parts.q === 'BET' ? 'et' : 'au'}</span>
+          <span class="muted" style={{ alignSelf: 'center', textAlign: 'right', paddingRight: 8 }}>{parts.q === 'BET' ? tr('et') : tr('au')}</span>
           {DM({ d: parts.day2, m: parts.month2, y: parts.year2, k: '2' })}
         </div>
       )}
@@ -164,7 +165,7 @@ export function PlaceInput({ value, onChange, placeholder }: { value?: string; o
   const r = ref.current?.getBoundingClientRect();
   return (
     <div style={{ position: 'relative' }}>
-      <input ref={ref} class="input" value={value ?? ''} placeholder={placeholder ?? 'Ville, région, pays'}
+      <input ref={ref} class="input" value={value ?? ''} placeholder={placeholder ?? tr('Ville, région, pays')}
         onInput={(e) => { onChange((e.target as HTMLInputElement).value); setOpen(true); setIdx(0); }}
         onFocus={() => setOpen(true)} onBlur={() => setTimeout(() => setOpen(false), 150)}
         onKeyDown={(e) => {
@@ -193,7 +194,7 @@ export function PersonPicker({ onPick, exclude, autoFocus, placeholder }: { onPi
     <div>
       <div class="search" style={{ width: '100%' }}>
         <Icon name="search" />
-        <input autoFocus={autoFocus} placeholder={placeholder ?? 'Rechercher par nom, prénom, année…'} value={q}
+        <input autoFocus={autoFocus} placeholder={placeholder ?? tr('Rechercher par nom, prénom, année…')} value={q}
           onInput={(e) => { setQ((e.target as HTMLInputElement).value); setIdx(0); }}
           onKeyDown={(e) => {
             if (e.key === 'ArrowDown') { e.preventDefault(); setIdx(Math.min(idx + 1, res.length - 1)); }
@@ -202,7 +203,7 @@ export function PersonPicker({ onPick, exclude, autoFocus, placeholder }: { onPi
           }} />
       </div>
       <div style={{ marginTop: 10, maxHeight: 340, overflow: 'auto' }}>
-        {q && !res.length && <div class="empty-res">Aucun résultat</div>}
+        {q && !res.length && <div class="empty-res">{tr('Aucun résultat')}</div>}
         {res.map((p, i) => (
           <div class={`result ${i === idx ? 'on' : ''}`} onClick={() => onPick(p)} onMouseEnter={() => setIdx(i)}>
             <Avatar p={p} size={34} />

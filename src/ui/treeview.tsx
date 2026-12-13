@@ -9,6 +9,7 @@ import { Avatar, Check } from './common';
 import { parentFamily } from '../model/relations';
 import { FanRenderer } from '../views/fan';
 import type { Relation } from '../state';
+import { tr, trn, fmtNum } from '../i18n';
 
 function isDark() { return document.documentElement.dataset.theme === 'dark'; }
 
@@ -101,33 +102,33 @@ export function TreeView() {
 
   const shown = layout ? new Set(layout.nodes.filter((n) => n.pid).map((n) => n.pid)).size : 0;
   const total = s.data.persons.size;
-  const genLabel = (n: number) => (n <= 0 ? 'Toutes' : String(n));
+  const genLabel = (n: number) => (n <= 0 ? tr('Toutes') : String(n));
   return (
     <div class="content">
       <div class="toolbar">
-        <span>{shown.toLocaleString('fr')} personne{shown > 1 ? 's' : ''} affichée{shown > 1 ? 's' : ''} sur {total.toLocaleString('fr')}</span>
+        <span>{trn(shown, '{0} personne affichée sur {1}', '{0} personnes affichées sur {1}', fmtNum(total))}</span>
         <div class="grow" />
         <div style={{ position: 'relative' }}>
           <button class="btn sm" onClick={() => setGenOpen(!genOpen)} aria-expanded={genOpen}>
             <Icon name="family" />
-            {mode === 'pedigree' ? `${genLabel(st.pedigreeGens)} générations` : mode === 'descendants' ? `${genLabel(st.genDown)} générations` : `↑ ${genLabel(st.genUp)} · ↓ ${genLabel(st.genDown)}`}
+            {mode === 'pedigree' ? tr('{0} générations', genLabel(st.pedigreeGens)) : mode === 'descendants' ? tr('{0} générations', genLabel(st.genDown)) : `↑ ${genLabel(st.genUp)} · ↓ ${genLabel(st.genDown)}`}
             <Icon name="chevDown" width={14} />
           </button>
           {genOpen && <GenPopover mode={mode} onClose={() => setGenOpen(false)} />}
         </div>
       </div>
       <div class="canvas-wrap" ref={wrap}>
-        <canvas ref={cv} tabIndex={0} aria-label="Arbre généalogique interactif" />
-        {!layout && <div class="hint" style={{ top: '45%' }}>Aucune personne à afficher</div>}
-        {mode === 'descendants' && layout && layout.nodes.length === 1 && <div class="hint">Aucun descendant enregistré. Double-cliquez sur un ancêtre (vue Ascendance) pour afficher sa descendance.</div>}
-        {hint && layout && !(mode === 'descendants' && layout.nodes.length === 1) && <div class="hint">Glissez pour vous déplacer · molette pour zoomer · cliquez deux fois sur une personne pour centrer l'arbre</div>}
+        <canvas ref={cv} tabIndex={0} aria-label={tr('Arbre généalogique interactif')} />
+        {!layout && <div class="hint" style={{ top: '45%' }}>{tr('Aucune personne à afficher')}</div>}
+        {mode === 'descendants' && layout && layout.nodes.length === 1 && <div class="hint">{tr('Aucun descendant enregistré. Double-cliquez sur un ancêtre (vue Ascendance) pour afficher sa descendance.')}</div>}
+        {hint && layout && !(mode === 'descendants' && layout.nodes.length === 1) && <div class="hint">{tr('Glissez pour vous déplacer · molette pour zoomer · cliquez deux fois sur une personne pour centrer l\'arbre')}</div>}
         <div class="zoom-ctrl">
-          <button class="icon-btn sm" title="Zoom avant (+)" onClick={() => r.current?.zoomAt(1.25, undefined, undefined, true)}><Icon name="zoomIn" /></button>
+          <button class="icon-btn sm" title={tr('Zoom avant (+)')} onClick={() => r.current?.zoomAt(1.25, undefined, undefined, true)}><Icon name="zoomIn" /></button>
           <div class="pct">{Math.round(zoom * 100)}%</div>
-          <button class="icon-btn sm" title="Zoom arrière (-)" onClick={() => r.current?.zoomAt(0.8, undefined, undefined, true)}><Icon name="zoomOut" /></button>
-          <button class="icon-btn sm" title="Tout afficher (0)" onClick={() => r.current?.fit()}><Icon name="fit" /></button>
-          <button class="icon-btn sm" title="Revenir à la personne centrale (H)" onClick={() => r.current?.focusKey(layout?.rootKey, true, 0.9)}><Icon name="target" /></button>
-          <button class="icon-btn sm" title="Personne de départ de l'arbre" onClick={() => setRoot(s.data.meta.homeId ?? s.data.meta.rootId)}><Icon name="home" /></button>
+          <button class="icon-btn sm" title={tr('Zoom arrière (-)')} onClick={() => r.current?.zoomAt(0.8, undefined, undefined, true)}><Icon name="zoomOut" /></button>
+          <button class="icon-btn sm" title={tr('Tout afficher (0)')} onClick={() => r.current?.fit()}><Icon name="fit" /></button>
+          <button class="icon-btn sm" title={tr('Revenir à la personne centrale (H)')} onClick={() => r.current?.focusKey(layout?.rootKey, true, 0.9)}><Icon name="target" /></button>
+          <button class="icon-btn sm" title={tr('Personne de départ de l\'arbre')} onClick={() => setRoot(s.data.meta.homeId ?? s.data.meta.rootId)}><Icon name="home" /></button>
         </div>
       </div>
       {addOverlay.value && <AddOverlay />}
@@ -139,11 +140,11 @@ function Slider({ label, value, max, onChange, min = 1, all = true }: { label: s
   const isAll = all && value <= 0;
   return (
     <div style={{ marginBottom: 14 }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 4 }}><span class="lbl">{label}</span><b style={{ fontVariantNumeric: 'tabular-nums' }}>{isAll ? 'Toutes' : value === 0 ? 'Aucune' : value}</b></div>
+      <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 4 }}><span class="lbl">{label}</span><b style={{ fontVariantNumeric: 'tabular-nums' }}>{isAll ? tr('Toutes') : value === 0 ? tr('Aucune') : value}</b></div>
       <div class="range-row">
         <input type="range" min={min} max={all ? max + 1 : max} value={isAll ? max + 1 : value} onInput={(e) => { const n = +(e.target as HTMLInputElement).value; onChange(all && n > max ? 0 : n); }} />
       </div>
-      <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 11, color: 'var(--text-3)' }}><span>{min}</span><span>{max}</span>{all && <span>Toutes</span>}</div>
+      <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 11, color: 'var(--text-3)' }}><span>{min}</span><span>{max}</span>{all && <span>{tr('Toutes')}</span>}</div>
     </div>
   );
 }
@@ -160,24 +161,24 @@ function GenPopover({ mode, onClose }: { mode: string; onClose: () => void }) {
   return (
     <div class="popover" ref={ref} style={{ position: 'absolute', right: 0, top: 'calc(100% + 8px)', width: 300 }}>
       {mode === 'family' && <>
-        <Slider label="Générations d'ancêtres" value={st.genUp} max={20} onChange={(n) => updateSettings({ genUp: n })} />
-        <Slider label="Générations de descendants" value={st.genDown} max={20} onChange={(n) => updateSettings({ genDown: n })} />
-        <Check checked={st.showSiblings} onChange={(v) => updateSettings({ showSiblings: v })}>Frères et sœurs</Check>
+        <Slider label={tr('Générations d\'ancêtres')} value={st.genUp} max={20} onChange={(n) => updateSettings({ genUp: n })} />
+        <Slider label={tr('Générations de descendants')} value={st.genDown} max={20} onChange={(n) => updateSettings({ genDown: n })} />
+        <Check checked={st.showSiblings} onChange={(v) => updateSettings({ showSiblings: v })}>{tr('Frères et sœurs')}</Check>
         <div class="field" style={{ marginTop: 8 }}>
-          <label>Frères et sœurs des ancêtres</label>
+          <label>{tr('Frères et sœurs des ancêtres')}</label>
           <select class="select" value={st.ancestorSibGens} onChange={(e) => updateSettings({ ancestorSibGens: +(e.target as HTMLSelectElement).value })}>
-            <option value={0}>Aucun</option><option value={1}>Des parents (oncles et tantes)</option><option value={2}>Jusqu'aux grands-parents</option>
-            <option value={3}>Jusqu'aux arrière-grands-parents</option><option value={-1}>De tous les ancêtres</option>
+            <option value={0}>{tr('Aucun')}</option><option value={1}>{tr('Des parents (oncles et tantes)')}</option><option value={2}>{tr('Jusqu\'aux grands-parents')}</option>
+            <option value={3}>{tr('Jusqu\'aux arrière-grands-parents')}</option><option value={-1}>{tr('De tous les ancêtres')}</option>
           </select>
         </div>
         <div style={{ marginTop: 10 }}>
-          <Slider label="Neveux et nièces (générations)" value={st.collateralDepth} min={0} max={6} all={false} onChange={(n) => updateSettings({ collateralDepth: n })} />
-          <Slider label="Cousins (générations)" value={st.cousinDepth} min={0} max={4} all={false} onChange={(n) => updateSettings({ cousinDepth: n })} />
+          <Slider label={tr('Neveux et nièces (générations)')} value={st.collateralDepth} min={0} max={6} all={false} onChange={(n) => updateSettings({ collateralDepth: n })} />
+          <Slider label={tr('Cousins (générations)')} value={st.cousinDepth} min={0} max={4} all={false} onChange={(n) => updateSettings({ cousinDepth: n })} />
         </div>
       </>}
-      {mode === 'pedigree' && <Slider label="Générations" value={st.pedigreeGens} min={2} max={30} onChange={(n) => updateSettings({ pedigreeGens: n })} />}
-      {mode === 'descendants' && <Slider label="Générations" value={st.genDown} max={20} onChange={(n) => updateSettings({ genDown: n })} />}
-      <Check checked={st.showPlaceholders} onChange={(v) => updateSettings({ showPlaceholders: v })}>Fiches « Ajouter le père / la mère »</Check>
+      {mode === 'pedigree' && <Slider label={tr('Générations')} value={st.pedigreeGens} min={2} max={30} onChange={(n) => updateSettings({ pedigreeGens: n })} />}
+      {mode === 'descendants' && <Slider label={tr('Générations')} value={st.genDown} max={20} onChange={(n) => updateSettings({ genDown: n })} />}
+      <Check checked={st.showPlaceholders} onChange={(v) => updateSettings({ showPlaceholders: v })}>{tr('Fiches « Ajouter le père / la mère »')}</Check>
     </div>
   );
 }
@@ -199,13 +200,13 @@ function AddOverlay() {
   const cy = Math.min(Math.max(ov.rect.top + ov.rect.height / 2, 190), window.innerHeight - 190);
   type Opt = { rel: Relation; label: string; small?: string; x: number; y: number; sex: string };
   const opts: Opt[] = [];
-  if (!pf?.husb) opts.push({ rel: 'father', label: 'Ajouter le père', x: cx - OW / 2 - 12, y: cy - 150, sex: 'M' });
-  if (!pf?.wife) opts.push({ rel: 'mother', label: 'Ajouter la mère', x: cx + OW / 2 + 12, y: cy - 150, sex: 'F' });
-  opts.push({ rel: 'brother', label: 'Ajouter un frère', x: cx - W / 2 - 60 - OW / 2, y: cy - 34, sex: 'M' });
-  opts.push({ rel: 'sister', label: 'Ajouter une sœur', x: cx - W / 2 - 60 - OW / 2, y: cy + 34, sex: 'F' });
-  opts.push({ rel: 'spouse', label: 'Ajouter un conjoint', small: 'Époux, épouse, partenaire…', x: cx + W / 2 + 60 + OW / 2, y: cy, sex: p.sex === 'M' ? 'F' : p.sex === 'F' ? 'M' : '' });
-  opts.push({ rel: 'son', label: 'Ajouter un fils', x: cx - OW / 2 - 12, y: cy + 150, sex: 'M' });
-  opts.push({ rel: 'daughter', label: 'Ajouter une fille', x: cx + OW / 2 + 12, y: cy + 150, sex: 'F' });
+  if (!pf?.husb) opts.push({ rel: 'father', label: tr('Ajouter le père'), x: cx - OW / 2 - 12, y: cy - 150, sex: 'M' });
+  if (!pf?.wife) opts.push({ rel: 'mother', label: tr('Ajouter la mère'), x: cx + OW / 2 + 12, y: cy - 150, sex: 'F' });
+  opts.push({ rel: 'brother', label: tr('Ajouter un frère'), x: cx - W / 2 - 60 - OW / 2, y: cy - 34, sex: 'M' });
+  opts.push({ rel: 'sister', label: tr('Ajouter une sœur'), x: cx - W / 2 - 60 - OW / 2, y: cy + 34, sex: 'F' });
+  opts.push({ rel: 'spouse', label: tr('Ajouter un conjoint'), small: tr('Époux, épouse, partenaire…'), x: cx + W / 2 + 60 + OW / 2, y: cy, sex: p.sex === 'M' ? 'F' : p.sex === 'F' ? 'M' : '' });
+  opts.push({ rel: 'son', label: tr('Ajouter un fils'), x: cx - OW / 2 - 12, y: cy + 150, sex: 'M' });
+  opts.push({ rel: 'daughter', label: tr('Ajouter une fille'), x: cx + OW / 2 + 12, y: cy + 150, sex: 'F' });
   const go = (rel: Relation) => { addOverlay.value = null; openModal({ type: 'quickAdd', relation: rel, anchor: p.id }); };
   const line = (o: Opt) => {
     if (o.rel === 'spouse') return `M${cx + W / 2} ${cy} H${o.x - OW / 2}`;
@@ -216,7 +217,7 @@ function AddOverlay() {
   return (
     <div class="addov" onClick={(e) => { if (e.target === e.currentTarget) addOverlay.value = null; }}>
       <svg class="links"><g fill="none" stroke="rgba(255,255,255,.75)" stroke-width="1.6">{opts.map((o) => <path d={line(o)} />)}</g></svg>
-      <button class="close" style={{ left: cx + W / 2 + 40, top: cy - 200 }} onClick={() => { addOverlay.value = null; }}>Fermer <Icon name="x" width={16} /></button>
+      <button class="close" style={{ left: cx + W / 2 + 40, top: cy - 200 }} onClick={() => { addOverlay.value = null; }}>{tr('Fermer')} <Icon name="x" width={16} /></button>
       <div class="anchor" style={{ left: cx - W / 2, top: cy - H / 2, width: W, height: H }}>
         <Avatar p={p} size={42} />
         <div style={{ minWidth: 0 }}><b style={{ display: 'block', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{displayName(p)}</b></div>
@@ -268,21 +269,21 @@ export function FanView() {
   return (
     <div class="content">
       <div class="toolbar">
-        <span>Vue éventail · {settings().fanGens} générations</span>
+        <span>{tr('Vue éventail')} · {trn(settings().fanGens, '{0} génération', '{0} générations')}</span>
         <div class="grow" />
-        <span class="lbl">Générations</span>
+        <span class="lbl">{tr('Générations')}</span>
         <select class="select" style={{ width: 80, height: 32 }} value={st.fanGens} onChange={(e) => updateSettings({ fanGens: +(e.target as HTMLSelectElement).value })}>
           {Array.from({ length: 11 }, (_, i) => i + 2).map((n) => <option value={n}>{n}</option>)}
         </select>
         <select class="select" style={{ width: 190, height: 32 }} value={st.fanColor} onChange={(e) => updateSettings({ fanColor: (e.target as HTMLSelectElement).value as any })}>
-          <option value="branch">Couleur par branche</option><option value="sex">Couleur par sexe</option><option value="mono">Monochrome</option>
+          <option value="branch">{tr('Couleur par branche')}</option><option value="sex">{tr('Couleur par sexe')}</option><option value="mono">{tr('Monochrome')}</option>
         </select>
-        <button class={`btn sm ${st.fanFull ? 'primary' : ''}`} onClick={() => updateSettings({ fanFull: !st.fanFull })}>{st.fanFull ? 'Cercle complet' : 'Demi-cercle'}</button>
+        <button class={`btn sm ${st.fanFull ? 'primary' : ''}`} onClick={() => updateSettings({ fanFull: !st.fanFull })}>{st.fanFull ? tr('Cercle complet') : tr('Demi-cercle')}</button>
       </div>
       <div class="canvas-wrap">
-        <canvas ref={cv} aria-label="Vue éventail" />
+        <canvas ref={cv} aria-label={tr('Vue éventail')} />
         <div class="zoom-ctrl">
-          <button class="icon-btn sm" title="Recentrer" onClick={() => r.current?.fit()}><Icon name="fit" /></button>
+          <button class="icon-btn sm" title={tr('Recentrer')} onClick={() => r.current?.fit()}><Icon name="fit" /></button>
         </div>
       </div>
     </div>

@@ -1,6 +1,7 @@
 // Read-only helpers to navigate family relationships.
 import type { Family, Person, TreeData, GEvent } from './types';
 import { sortKey, yearOf, ageBetween, formatDate } from './dates';
+import { tr, trn } from '../i18n';
 
 export function birthEvent(p: Person): GEvent | undefined {
   return p.events.find((e) => e.type === 'BIRT') ?? p.events.find((e) => e.type === 'CHR' || e.type === 'BAPM');
@@ -99,8 +100,8 @@ export function lifeSpan(p: Person): string {
   const b = yearOf(birthEvent(p)?.date);
   const de = deathEvent(p);
   const dd = yearOf(de?.date);
-  if (!b && !dd) return p.deceased ? 'Décédé' + (p.sex === 'F' ? 'e' : '') : '';
-  if (p.deceased || de) return `${b || '?'} – ${dd || (p.sex === 'F' ? 'Décédée' : 'Décédé')}`;
+  if (!b && !dd) return p.deceased ? tr('Décédé') + (p.sex === 'F' ? 'e' : '') : '';
+  if (p.deceased || de) return `${b || '?'} – ${dd || (p.sex === 'F' ? tr('Décédée') : tr('Décédé'))}`;
   return b;
 }
 
@@ -109,18 +110,18 @@ export function ageText(p: Person): string {
   if (!b) return '';
   if (p.deceased) {
     const a = ageBetween(b, deathDate(p));
-    return a !== undefined && a >= 0 ? `à l'âge de ${a} an${a > 1 ? 's' : ''}` : '';
+    return a !== undefined && a >= 0 ? trn(a, "à l'âge de {0} an", "à l'âge de {0} ans") : '';
   }
   const a = ageBetween(b);
   if (a === undefined || a < 0 || a > 120) return '';
-  return `${a} an${a > 1 ? 's' : ''}`;
+  return trn(a, '{0} an', '{0} ans');
 }
 
 export function shortFacts(p: Person): string {
   const b = birthEvent(p); const de = deathEvent(p);
   const parts: string[] = [];
-  if (b?.date) parts.push('n. ' + formatDate(b.date));
-  if (de?.date) parts.push('d. ' + formatDate(de.date));
+  if (b?.date) parts.push(tr('n. {0}', formatDate(b.date)));
+  if (de?.date) parts.push(tr('d. {0}', formatDate(de.date)));
   return parts.join(' · ');
 }
 
@@ -132,24 +133,24 @@ export function immediateFamily(d: TreeData, p: Person) {
     const fam = d.families.get(fc.fam);
     if (!fam) continue;
     const pedi = fc.pedi && fc.pedi !== 'birth' ? fc.pedi : '';
-    const sfxM = pedi === 'adopted' ? ' adoptif' : pedi === 'foster' ? ' nourricier' : pedi === 'step' ? ' (beau-père)' : '';
-    const sfxF = pedi === 'adopted' ? ' adoptive' : pedi === 'foster' ? ' nourricière' : pedi === 'step' ? ' (belle-mère)' : '';
-    if (fam.husb && d.persons.get(fam.husb)) res.push({ person: d.persons.get(fam.husb)!, role: 'Père' + sfxM, famId: fam.id });
-    if (fam.wife && d.persons.get(fam.wife)) res.push({ person: d.persons.get(fam.wife)!, role: 'Mère' + sfxF, famId: fam.id });
+    const roleM = pedi === 'adopted' ? tr('Père adoptif') : pedi === 'foster' ? tr('Père nourricier') : pedi === 'step' ? tr('Père (beau-père)') : tr('Père');
+    const roleF = pedi === 'adopted' ? tr('Mère adoptive') : pedi === 'foster' ? tr('Mère nourricière') : pedi === 'step' ? tr('Mère (belle-mère)') : tr('Mère');
+    if (fam.husb && d.persons.get(fam.husb)) res.push({ person: d.persons.get(fam.husb)!, role: roleM, famId: fam.id });
+    if (fam.wife && d.persons.get(fam.wife)) res.push({ person: d.persons.get(fam.wife)!, role: roleF, famId: fam.id });
   }
   for (const { fam, spouse } of unionsOf(d, p)) {
     if (spouse) {
-      const rel = fam.rel === 'divorced' ? fem(spouse, 'Ex-mari', 'Ex-femme', 'Ex-conjoint') :
-        fam.rel === 'partner' ? fem(spouse, 'Compagnon', 'Compagne', 'Partenaire') :
-          fam.rel === 'engaged' ? fem(spouse, 'Fiancé', 'Fiancée', 'Fiancé(e)') :
-            fem(spouse, 'Mari', 'Femme', 'Conjoint');
+      const rel = fam.rel === 'divorced' ? fem(spouse, tr('Ex-mari'), tr('Ex-femme'), tr('Ex-conjoint')) :
+        fam.rel === 'partner' ? fem(spouse, tr('Compagnon'), tr('Compagne'), tr('Partenaire')) :
+          fam.rel === 'engaged' ? fem(spouse, tr('Fiancé'), tr('Fiancée'), tr('Fiancé(e)')) :
+            fem(spouse, tr('Mari'), tr('Épouse'), tr('Conjoint'));
       res.push({ person: spouse, role: rel, famId: fam.id });
     }
-    for (const c of childrenOfFamily(d, fam)) res.push({ person: c, role: fem(c, 'Fils', 'Fille', 'Enfant'), famId: fam.id });
+    for (const c of childrenOfFamily(d, fam)) res.push({ person: c, role: fem(c, tr('Fils'), tr('Fille'), tr('Enfant')), famId: fam.id });
   }
   const full = new Set(siblingsOf(d, p, false).map((s) => s.id));
   for (const s of siblingsOf(d, p, true)) {
-    res.push({ person: s, role: full.has(s.id) ? fem(s, 'Frère', 'Sœur', 'Frère/sœur') : fem(s, 'Demi-frère', 'Demi-sœur', 'Demi-frère/sœur') });
+    res.push({ person: s, role: full.has(s.id) ? fem(s, tr('Frère'), tr('Sœur'), tr('Frère/sœur')) : fem(s, tr('Demi-frère'), tr('Demi-sœur'), tr('Demi-frère/sœur')) });
   }
   return res;
 }

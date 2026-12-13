@@ -4,6 +4,7 @@ import type { Person, TreeData } from '../model/types';
 import { displayName, initials, settings } from '../model/settings';
 import { birthEvent, deathEvent } from '../model/relations';
 import { formatDate, yearOf } from '../model/dates';
+import { tr } from '../i18n';
 
 export interface Theme {
   bg: string; card: string; cardBorder: string; text: string; sub: string; line: string;
@@ -350,11 +351,11 @@ export class TreeRenderer {
       if (s.showDates === 'years') {
         const by = yearOf(b?.date); const dy = yearOf(d?.date);
         sub = p.deceased || d ? `${by || '?'} – ${dy || '?'}` : by;
-        if (sub === '? – ?') sub = p.sex === 'F' ? 'Décédée' : 'Décédé';
+        if (sub === '? – ?') sub = p.sex === 'F' ? tr('Décédée') : tr('Décédé');
       } else {
         const bd = formatDate(b?.date); const dd = formatDate(d?.date);
-        sub = [bd && 'n. ' + bd, dd && 'd. ' + dd].filter(Boolean).join('  ');
-        if (!sub && p.deceased) sub = p.sex === 'F' ? 'Décédée' : 'Décédé';
+        sub = [bd && tr('n. {0}', bd), dd && tr('d. {0}', dd)].filter(Boolean).join('  ');
+        if (!sub && p.deceased) sub = p.sex === 'F' ? tr('Décédée') : tr('Décédé');
       }
     }
     ctx.font = '12px ' + FONT;
@@ -495,7 +496,7 @@ export class TreeRenderer {
     ctx.font = '500 13px ' + FONT;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText(n.role === 'father' ? '+  Ajouter le père' : '+  Ajouter la mère', cx, cy);
+    ctx.fillText(n.role === 'father' ? tr('+  Ajouter le père') : tr('+  Ajouter la mère'), cx, cy);
     ctx.textAlign = 'left';
   }
 

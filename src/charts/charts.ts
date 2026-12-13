@@ -3,6 +3,7 @@ import type { Person, TreeData } from '../model/types';
 import { birthEvent, byBirth, childrenOfFamily, deathEvent, parentsOf, unionsOf } from '../model/relations';
 import { formatDate, yearOf } from '../model/dates';
 import { displayName, initials } from '../model/settings';
+import { tr, fmtDay } from '../i18n';
 
 export type ChartType = 'ancestors' | 'descendants' | 'hourglass' | 'solar' | 'circular';
 export type Facts = 'none' | 'years' | 'dates' | 'full';
@@ -21,10 +22,10 @@ export interface ChartOptions {
 }
 
 export const PALETTES = {
-  sauge: { name: 'Sauge', accent: '#2c7a63', m: '#3f7fc9', f: '#d65f86', u: '#8c938f', mBg: '#eef4fb', fBg: '#fcf0f4', uBg: '#f2f3f2', line: '#b9c0bb', text: '#1d211f', sub: '#6b726e', bg: '#ffffff', ring: ['#e7f2ee', '#d4e9e1', '#c0dfd3', '#acd5c6', '#98cab8'], branches: ['#dbeee6', '#e1eaf7', '#f7e4ea', '#f4ecd9'] },
-  ocean: { name: 'Océan', accent: '#1f5f99', m: '#1f5f99', f: '#b54a7a', u: '#7b8794', mBg: '#e9f1f9', fBg: '#f8ecf2', uBg: '#eff2f5', line: '#b3c2d1', text: '#14212e', sub: '#5d6b79', bg: '#ffffff', ring: ['#e6eff8', '#d3e3f2', '#bfd6ec', '#abc9e6', '#97bce0'], branches: ['#dde9f6', '#e2f0ee', '#f3e3ec', '#ece8f6'] },
-  terre: { name: 'Terre', accent: '#9a5b2e', m: '#6e7f3a', f: '#b0563b', u: '#8d8478', mBg: '#f3f4ea', fBg: '#f8ece7', uBg: '#f3f1ee', line: '#cdbfae', text: '#2a2119', sub: '#7a6b5c', bg: '#fffdf9', ring: ['#f6efe4', '#efe3d1', '#e7d6be', '#dfcaab', '#d7bd98'], branches: ['#eef0dc', '#f6e3da', '#f3ead6', '#e9e4dc'] },
-  encre: { name: 'Encre', accent: '#222222', m: '#333333', f: '#333333', u: '#666666', mBg: '#f4f4f4', fBg: '#f4f4f4', uBg: '#f4f4f4', line: '#bdbdbd', text: '#111111', sub: '#666666', bg: '#ffffff', ring: ['#f5f5f5', '#ebebeb', '#e0e0e0', '#d6d6d6', '#cccccc'], branches: ['#f2f2f2', '#e8e8e8', '#f2f2f2', '#e8e8e8'] },
+  sauge: { name: tr('Sauge'), accent: '#2c7a63', m: '#3f7fc9', f: '#d65f86', u: '#8c938f', mBg: '#eef4fb', fBg: '#fcf0f4', uBg: '#f2f3f2', line: '#b9c0bb', text: '#1d211f', sub: '#6b726e', bg: '#ffffff', ring: ['#e7f2ee', '#d4e9e1', '#c0dfd3', '#acd5c6', '#98cab8'], branches: ['#dbeee6', '#e1eaf7', '#f7e4ea', '#f4ecd9'] },
+  ocean: { name: tr('Océan'), accent: '#1f5f99', m: '#1f5f99', f: '#b54a7a', u: '#7b8794', mBg: '#e9f1f9', fBg: '#f8ecf2', uBg: '#eff2f5', line: '#b3c2d1', text: '#14212e', sub: '#5d6b79', bg: '#ffffff', ring: ['#e6eff8', '#d3e3f2', '#bfd6ec', '#abc9e6', '#97bce0'], branches: ['#dde9f6', '#e2f0ee', '#f3e3ec', '#ece8f6'] },
+  terre: { name: tr('Terre'), accent: '#9a5b2e', m: '#6e7f3a', f: '#b0563b', u: '#8d8478', mBg: '#f3f4ea', fBg: '#f8ece7', uBg: '#f3f1ee', line: '#cdbfae', text: '#2a2119', sub: '#7a6b5c', bg: '#fffdf9', ring: ['#f6efe4', '#efe3d1', '#e7d6be', '#dfcaab', '#d7bd98'], branches: ['#eef0dc', '#f6e3da', '#f3ead6', '#e9e4dc'] },
+  encre: { name: tr('Encre'), accent: '#222222', m: '#333333', f: '#333333', u: '#666666', mBg: '#f4f4f4', fBg: '#f4f4f4', uBg: '#f4f4f4', line: '#bdbdbd', text: '#111111', sub: '#666666', bg: '#ffffff', ring: ['#f5f5f5', '#ebebeb', '#e0e0e0', '#d6d6d6', '#cccccc'], branches: ['#f2f2f2', '#e8e8e8', '#f2f2f2', '#e8e8e8'] },
 };
 type Pal = (typeof PALETTES)[keyof typeof PALETTES];
 
@@ -196,7 +197,7 @@ function frame(content: string, w: number, h: number, o: ChartOptions, pal: Pal,
     s += `<line x1="${W / 2 - 30}" x2="${W / 2 + 30}" y1="${pad + 54}" y2="${pad + 54}" stroke="${pal.accent}" stroke-width="2" stroke-linecap="round"/>`;
   }
   s += `<g transform="translate(${pad},${pad + titleH})">${content}</g>`;
-  s += `<text x="${W - pad}" y="${H - 18}" font-size="10" fill="${pal.sub}" text-anchor="end">Rootlet · ${new Date().toLocaleDateString('fr')}</text>`;
+  s += `<text x="${W - pad}" y="${H - 18}" font-size="10" fill="${pal.sub}" text-anchor="end">Rootlet · ${fmtDay(Date.now())}</text>`;
   return s + '</svg>';
 }
 

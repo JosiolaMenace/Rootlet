@@ -12,6 +12,7 @@ import { Avatar, Check, Field, Modal, Seg } from './common';
 import { Icon } from './icons';
 import { renderMap, tileSource, type BaseStyle } from '../charts/mapprint';
 import type { PlaceGeo } from '../model/types';
+import { tr, trn, trj } from '../i18n';
 
 type Mode = 'pins' | 'heat' | 'both';
 interface MapPrefs { scope: Scope; gens: number; cats: Cat[]; from?: number; to?: number; undated: boolean; mode: Mode; base: BaseStyle; migrations: boolean }
@@ -46,19 +47,19 @@ export async function locatePlaces(list: string[]) {
       let g: PlaceGeo | null = null;
       try { g = await geocode(place, abort.signal); } catch (e) {
         if ((e as Error).name === 'AbortError') break;
-        toast("Localisation impossible : vérifiez votre connexion Internet.", { kind: 'err' });
+        toast(tr('Localisation impossible : vérifiez votre connexion Internet.'), { kind: 'err' });
         break;
       }
       batch[place] = g ?? { src: 'none' };
       if (g) found++;
       geoJob.value = { done: i + 1, total: list.length, found, abort };
-      if (Object.keys(batch).length >= 8) { savePlaces(batch, 'Localisation des lieux'); batch = {}; }
+      if (Object.keys(batch).length >= 8) { savePlaces(batch, tr('Localisation des lieux')); batch = {}; }
     }
   } finally {
-    savePlaces(batch, 'Localisation des lieux');
+    savePlaces(batch, tr('Localisation des lieux'));
     geoJob.value = null;
   }
-  toast(`${found} lieu${found > 1 ? 'x' : ''} localisé${found > 1 ? 's' : ''} sur ${list.length}.`);
+  toast(trn(found, '{0} lieu localisé sur {1}.', '{0} lieux localisés sur {1}.', list.length));
 }
 
 function pinIcon(s: MapSpot, selected: boolean) {
@@ -99,9 +100,9 @@ export function MapView() {
     map.on('click', (e: L.LeafletMouseEvent) => {
       const pl = placing.value;
       if (!pl) return;
-      savePlaces({ [pl]: { lat: e.latlng.lat, lon: e.latlng.lng, src: 'manual' } }, 'Position d’un lieu');
+      savePlaces({ [pl]: { lat: e.latlng.lat, lon: e.latlng.lng, src: 'manual' } }, tr('Position d’un lieu'));
       placing.value = null;
-      toast(`Position enregistrée pour « ${shortPlace(pl)} ».`);
+      toast(tr('Position enregistrée pour « {0} ».', shortPlace(pl)));
     });
     mapRef.current = map;
     const ro = new ResizeObserver(() => map.invalidateSize());
@@ -121,11 +122,11 @@ export function MapView() {
     const onErr = () => setOffline(true);
     if (p.base === 'plan') L0.base = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' });
     else if (p.base === 'satellite') {
-      L0.base = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 18, attribution: 'Imagerie © Esri, Maxar, Earthstar Geographics' });
+      L0.base = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 18, attribution: tr('Imagerie © Esri, Maxar, Earthstar Geographics') });
       L0.overlay = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}', { maxZoom: 18 });
     } else {
       const tone = dark ? 'Dark' : 'Light';
-      L0.base = L.tileLayer(`https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_${tone}_Gray_Base/MapServer/tile/{z}/{y}/{x}`, { maxZoom: 16, maxNativeZoom: 16, attribution: 'Fond © Esri, HERE, Garmin · © OpenStreetMap contributors' } as any);
+      L0.base = L.tileLayer(`https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_${tone}_Gray_Base/MapServer/tile/{z}/{y}/{x}`, { maxZoom: 16, maxNativeZoom: 16, attribution: tr('Fond © Esri, HERE, Garmin · © OpenStreetMap contributors') } as any);
       L0.overlay = L.tileLayer(`https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_${tone}_Gray_Reference/MapServer/tile/{z}/{y}/{x}`, { maxZoom: 16, maxNativeZoom: 16 } as any);
     }
     (L0.base as L.TileLayer).on('tileerror', onErr);
@@ -217,40 +218,40 @@ export function MapView() {
     <div class="main">
       <aside class="map-side">
         <div class="map-filters">
-          <Field label="Personne de référence">
-            <button class="btn" style={{ justifyContent: 'flex-start', height: 42 }} onClick={() => openModal({ type: 'pick', title: 'Personne de référence de la carte', onPick: (id) => setRoot(id) })}>
-              <Avatar p={root ? s.data.persons.get(root) : undefined} size={26} /><span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>{root ? displayName(s.data.persons.get(root)) : 'Choisir…'}</span>
+          <Field label={tr('Personne de référence')}>
+            <button class="btn" style={{ justifyContent: 'flex-start', height: 42 }} onClick={() => openModal({ type: 'pick', title: tr('Personne de référence de la carte'), onPick: (id) => setRoot(id) })}>
+              <Avatar p={root ? s.data.persons.get(root) : undefined} size={26} /><span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>{root ? displayName(s.data.persons.get(root)) : tr('Choisir…')}</span>
             </button>
           </Field>
-          <Field label="Personnes affichées">
+          <Field label={tr('Personnes affichées')}>
             <select class="select" value={p.scope} onChange={(e) => setPrefs({ scope: (e.target as HTMLSelectElement).value as Scope })}>
               {SCOPES.map((x) => <option value={x.key} title={x.hint}>{x.label}</option>)}
             </select>
             <small class="muted-3">{SCOPES.find((x) => x.key === p.scope)?.hint}</small>
           </Field>
           {p.scope !== 'all' && (
-            <Field label={`Générations : ${p.gens ? p.gens : 'toutes'}`}>
+            <Field label={p.gens ? tr('Générations : {0}', p.gens) : tr('Générations : toutes')}>
               <input type="range" min={1} max={16} value={p.gens || 16} style={{ accentColor: 'var(--accent)' }} onInput={(e) => { const n = +(e.target as HTMLInputElement).value; setPrefs({ gens: n >= 16 ? 0 : n }); }} />
             </Field>
           )}
-          <div class="lbl" style={{ marginBottom: 4 }}>Événements</div>
+          <div class="lbl" style={{ marginBottom: 4 }}>{tr('Événements')}</div>
           {CATS.map((c) => (
             <label class="check"><input type="checkbox" checked={p.cats.includes(c.key)} onChange={(e) => setPrefs({ cats: (e.target as HTMLInputElement).checked ? [...p.cats, c.key] : p.cats.filter((x) => x !== c.key) })} />
               <span class="dot" style={{ background: c.color }} />{c.label}</label>
           ))}
-          <div class="lbl" style={{ margin: '12px 0 6px' }}>Période</div>
+          <div class="lbl" style={{ margin: '12px 0 6px' }}>{tr('Période')}</div>
           <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
             <input class="input" style={{ height: 34 }} inputMode="numeric" placeholder={String(yMin)} value={p.from ?? ''} onInput={(e) => { const x = (e.target as HTMLInputElement).value; setPrefs({ from: x ? +x : undefined }); }} />
-            <span class="muted">à</span>
+            <span class="muted">{tr('à')}</span>
             <input class="input" style={{ height: 34 }} inputMode="numeric" placeholder={String(yMax)} value={p.to ?? ''} onInput={(e) => { const x = (e.target as HTMLInputElement).value; setPrefs({ to: x ? +x : undefined }); }} />
           </div>
-          <Check checked={p.undated} onChange={(x) => setPrefs({ undated: x })}>Inclure les événements sans date</Check>
-          <Check checked={p.migrations} onChange={(x) => setPrefs({ migrations: x })}>Tracer les migrations (parents → enfants)</Check>
+          <Check checked={p.undated} onChange={(x) => setPrefs({ undated: x })}>{tr('Inclure les événements sans date')}</Check>
+          <Check checked={p.migrations} onChange={(x) => setPrefs({ migrations: x })}>{tr('Tracer les migrations (parents → enfants)')}</Check>
         </div>
         <div class="map-places">
           <div class="search" style={{ width: '100%', marginBottom: 8 }}>
             <Icon name="search" />
-            <input placeholder="Trouver un lieu…" value={q} onInput={(e) => setQ((e.target as HTMLInputElement).value)} />
+            <input placeholder={tr('Trouver un lieu…')} value={q} onInput={(e) => setQ((e.target as HTMLInputElement).value)} />
           </div>
           {groups.map(([country, list]) => (
             <div>
@@ -268,7 +269,7 @@ export function MapView() {
           ))}
           {res.missing.size > 0 && (
             <div class="place-group" style={{ marginTop: 6 }} onClick={() => setSel('__missing')}>
-              <span class="count" style={{ background: 'var(--text-3)' }}>{[...res.missing.values()].reduce((a, b) => a + b, 0)}</span><b>Non localisés</b>
+              <span class="count" style={{ background: 'var(--text-3)' }}>{[...res.missing.values()].reduce((a, b) => a + b, 0)}</span><b>{tr('Non localisés')}</b>
               <Icon name="chevRight" width={14} style={{ marginLeft: 'auto' }} />
             </div>
           )}
@@ -276,11 +277,11 @@ export function MapView() {
       </aside>
       <div class="content">
         <div class="toolbar">
-          <span>{res.spots.length} lieux · {res.refs} événements · {res.people.toLocaleString('fr')} personnes</span>
+          <span>{trn(res.spots.length, '{0} lieu', '{0} lieux')} · {trn(res.refs, '{0} événement', '{0} événements')} · {trn(res.people, '{0} personne', '{0} personnes')}</span>
           <div class="grow" />
-          <Seg value={p.mode} onChange={(x) => setPrefs({ mode: x })} options={[['pins', 'Épingles'], ['heat', 'Chaleur'], ['both', 'Les deux']]} />
-          <Seg value={p.base} onChange={(x) => setPrefs({ base: x })} options={[['epure', 'Épuré'], ['plan', 'Plan'], ['satellite', 'Satellite']]} />
-          <button class="btn sm" onClick={() => openModal({ type: 'mapPrint' })}><Icon name="print" />Imprimer</button>
+          <Seg value={p.mode} onChange={(x) => setPrefs({ mode: x })} options={[['pins', tr('Épingles')], ['heat', tr('Chaleur')], ['both', tr('Les deux')]]} />
+          <Seg value={p.base} onChange={(x) => setPrefs({ base: x })} options={[['epure', tr('Épuré')], ['plan', tr('Plan')], ['satellite', tr('Satellite')]]} />
+          <button class="btn sm" onClick={() => openModal({ type: 'mapPrint' })}><Icon name="print" />{tr('Imprimer')}</button>
         </div>
         <div class="canvas-wrap map-wrap">
           <div ref={host} class={`leaflet-host ${pl ? 'placing' : ''}`} />
@@ -288,23 +289,23 @@ export function MapView() {
             <div class="map-banner">
               {job ? <>
                 <span class="spinner" />
-                <span>Localisation des lieux… {job.done}/{job.total} ({job.found} trouvés)</span>
-                <button class="btn sm" onClick={() => job.abort.abort()}>Arrêter</button>
+                <span>{tr('Localisation des lieux… {0}/{1} ({2} trouvés)', job.done, job.total, job.found)}</span>
+                <button class="btn sm" onClick={() => job.abort.abort()}>{tr('Arrêter')}</button>
               </> : <>
                 <Icon name="pin" width={18} />
-                <span><b>{unlocated.length} lieu{unlocated.length > 1 ? 'x' : ''}</b> de l'arbre {unlocated.length > 1 ? 'ne sont' : "n'est"} pas encore placé{unlocated.length > 1 ? 's' : ''} sur la carte.</span>
-                <button class="btn sm primary" onClick={() => void locatePlaces(unlocated)}>Localiser automatiquement</button>
+                <span>{trn(unlocated.length, "{0} lieu de l'arbre n'est pas encore placé sur la carte.", "{0} lieux de l'arbre ne sont pas encore placés sur la carte.")}</span>
+                <button class="btn sm primary" onClick={() => void locatePlaces(unlocated)}>{tr('Localiser automatiquement')}</button>
               </>}
             </div>
           )}
-          {pl && <div class="map-banner" style={{ top: 64 }}><Icon name="target" width={18} /><span>Cliquez sur la carte pour placer <b>{shortPlace(pl)}</b></span><button class="btn sm" onClick={() => { placing.value = null; }}>Annuler</button></div>}
-          {offline && <div class="hint" style={{ top: 'auto', bottom: 18 }}>Fond de carte indisponible : la carte a besoin d'Internet pour afficher les cartes. Les lieux restent visibles.</div>}
-          {!res.spots.length && !job && <div class="hint" style={{ top: '40%' }}>{res.missing.size ? 'Aucun lieu localisé pour ces filtres : lancez la localisation automatique.' : 'Aucun événement avec un lieu pour ces filtres.'}</div>}
+          {pl && <div class="map-banner" style={{ top: 64 }}><Icon name="target" width={18} /><span>{trj('Cliquez sur la carte pour placer {0}', <b>{shortPlace(pl)}</b>)}</span><button class="btn sm" onClick={() => { placing.value = null; }}>{tr('Annuler')}</button></div>}
+          {offline && <div class="hint" style={{ top: 'auto', bottom: 18 }}>{tr('Fond de carte indisponible : la carte a besoin d\'Internet pour afficher les cartes. Les lieux restent visibles.')}</div>}
+          {!res.spots.length && !job && <div class="hint" style={{ top: '40%' }}>{res.missing.size ? tr('Aucun lieu localisé pour ces filtres : lancez la localisation automatique.') : tr('Aucun événement avec un lieu pour ces filtres.')}</div>}
           {sel && (spot || sel === '__missing') && (
             <div class="map-detail">
               {spot ? <>
                 <div class="md-h">
-                  <div style={{ minWidth: 0 }}><h3>{spot.name}</h3><small class="muted">{spot.places.length > 1 ? `${spot.places.length} orthographes` : spot.places[0]}</small></div>
+                  <div style={{ minWidth: 0 }}><h3>{spot.name}</h3><small class="muted">{spot.places.length > 1 ? trn(spot.places.length, '{0} orthographe', '{0} orthographes') : spot.places[0]}</small></div>
                   <button class="icon-btn sm" onClick={() => setSel(null)}><Icon name="x" /></button>
                 </div>
                 <div class="md-counts">{CATS.filter((c) => spot.counts[c.key]).map((c) => <span class="pill" style={{ background: c.color, color: '#fff', borderColor: 'transparent' }}>{spot.counts[c.key]} {c.label.split(' ')[0].toLowerCase()}</span>)}</div>
@@ -315,26 +316,26 @@ export function MapView() {
                       <div class="md-ref" onClick={() => { if (pp[0]) select(pp[0]!.id); }}>
                         <Avatar p={pp[0]} size={34} />
                         <div style={{ minWidth: 0 }}>
-                          <b>{eventLabel(r.type, r.label)} {r.cat === 'marriage' ? 'de ' + pp.map((x) => displayName(x)).join(' et ') : 'de ' + displayName(pp[0])}</b>
-                          <small>{formatDate(r.date) || 'Date inconnue'}{spot.places.length > 1 ? ' · ' + r.place : ''}</small>
+                          <b>{tr('{0} de {1}', eventLabel(r.type, r.label), r.cat === 'marriage' ? pp.map((x) => displayName(x)).join(tr(' et ')) : displayName(pp[0]))}</b>
+                          <small>{formatDate(r.date) || tr('Date inconnue')}{spot.places.length > 1 ? ' · ' + r.place : ''}</small>
                         </div>
-                        <button class="icon-btn sm" title="Voir dans l'arbre" onClick={(e) => { e.stopPropagation(); if (pp[0]) { setRoot(pp[0]!.id); setView('family'); } }}><Icon name="target" /></button>
+                        <button class="icon-btn sm" title={tr('Voir dans l\'arbre')} onClick={(e) => { e.stopPropagation(); if (pp[0]) { setRoot(pp[0]!.id); setView('family'); } }}><Icon name="target" /></button>
                       </div>
                     );
                   })}
                 </div>
                 <div class="md-f">
-                  {spot.places.map((x) => <button class="btn sm" onClick={() => openModal({ type: 'placeEdit', place: x })}><Icon name="edit" />Corriger « {shortPlace(x)} »</button>)}
+                  {spot.places.map((x) => <button class="btn sm" onClick={() => openModal({ type: 'placeEdit', place: x })}><Icon name="edit" />{tr('Corriger « {0} »', shortPlace(x))}</button>)}
                 </div>
               </> : <>
-                <div class="md-h"><div><h3>Lieux non localisés</h3><small class="muted">Placez-les pour les voir sur la carte</small></div><button class="icon-btn sm" onClick={() => setSel(null)}><Icon name="x" /></button></div>
-                {notFound.length > 0 && !job && <div style={{ padding: '0 14px 8px' }}><button class="btn sm" onClick={() => void locatePlaces(notFound)}>Réessayer la recherche automatique</button></div>}
+                <div class="md-h"><div><h3>{tr('Lieux non localisés')}</h3><small class="muted">{tr('Placez-les pour les voir sur la carte')}</small></div><button class="icon-btn sm" onClick={() => setSel(null)}><Icon name="x" /></button></div>
+                {notFound.length > 0 && !job && <div style={{ padding: '0 14px 8px' }}><button class="btn sm" onClick={() => void locatePlaces(notFound)}>{tr('Réessayer la recherche automatique')}</button></div>}
                 <div class="md-list">
                   {[...res.missing.entries()].sort((a, b) => b[1] - a[1]).map(([place, n]) => (
                     <div class="md-ref" style={{ cursor: 'default' }}>
                       <span class="count" style={{ background: 'var(--text-3)' }}>{n}</span>
-                      <div style={{ minWidth: 0, flex: 1 }}><b style={{ fontWeight: 550 }}>{place}</b>{s.data.meta.places?.[place]?.src === 'none' && <small>Introuvable automatiquement</small>}</div>
-                      <button class="btn sm" onClick={() => openModal({ type: 'placeEdit', place })}>Placer</button>
+                      <div style={{ minWidth: 0, flex: 1 }}><b style={{ fontWeight: 550 }}>{place}</b>{s.data.meta.places?.[place]?.src === 'none' && <small>{tr('Introuvable automatiquement')}</small>}</div>
+                      <button class="btn sm" onClick={() => openModal({ type: 'placeEdit', place })}>{tr('Placer')}</button>
                     </div>
                   ))}
                 </div>
@@ -358,31 +359,31 @@ export function PlaceEditDialog({ place }: { place: string }) {
   const [lon, setLon] = useState(hasCoords(cur) ? String(cur.lon) : '');
   const search = async () => {
     setBusy(true);
-    try { setResults(await searchPlaces(q)); } catch { toast('Recherche impossible : vérifiez votre connexion Internet.', { kind: 'err' }); } finally { setBusy(false); }
+    try { setResults(await searchPlaces(q)); } catch { toast(tr('Recherche impossible : vérifiez votre connexion Internet.'), { kind: 'err' }); } finally { setBusy(false); }
   };
-  const pick = (g: PlaceGeo) => { savePlaces({ [place]: { ...g, src: 'manual' } }, 'Position d’un lieu'); closeModal(); toast('Position enregistrée.'); };
+  const pick = (g: PlaceGeo) => { savePlaces({ [place]: { ...g, src: 'manual' } }, tr('Position d’un lieu')); closeModal(); toast(tr('Position enregistrée.')); };
   return (
-    <Modal title={`Position de « ${shortPlace(place)} »`} footer={<>
-      <button class="btn ghost" onClick={() => { closeModal(); placing.value = place; setView('map'); }}><Icon name="target" />Cliquer sur la carte</button>
+    <Modal title={tr('Position de « {0} »', shortPlace(place))} footer={<>
+      <button class="btn ghost" onClick={() => { closeModal(); placing.value = place; setView('map'); }}><Icon name="target" />{tr('Cliquer sur la carte')}</button>
       <div class="grow" />
-      {cur && <button class="btn ghost danger" onClick={() => { savePlaces({ [place]: { src: 'none' } }, 'Position d’un lieu'); closeModal(); }}>Retirer de la carte</button>}
-      <button class="btn primary" disabled={!lat || !lon || isNaN(+lat) || isNaN(+lon)} onClick={() => pick({ lat: +lat, lon: +lon, src: 'manual' })}>Enregistrer</button>
+      {cur && <button class="btn ghost danger" onClick={() => { savePlaces({ [place]: { src: 'none' } }, tr('Position d’un lieu')); closeModal(); }}>{tr('Retirer de la carte')}</button>}
+      <button class="btn primary" disabled={!lat || !lon || isNaN(+lat) || isNaN(+lon)} onClick={() => pick({ lat: +lat, lon: +lon, src: 'manual' })}>{tr('Enregistrer')}</button>
     </>}>
       <div class="modal-b">
-        <p class="muted" style={{ marginTop: 0 }}>Lieu saisi dans l'arbre : <b>{place}</b>{cur?.label ? <><br />Position actuelle : {cur.label}</> : null}</p>
+        <p class="muted" style={{ marginTop: 0 }}>{tr('Lieu saisi dans l\'arbre :')} <b>{place}</b>{cur?.label ? <><br />{tr('Position actuelle :')} {cur.label}</> : null}</p>
         <form style={{ display: 'flex', gap: 8 }} onSubmit={(e) => { e.preventDefault(); void search(); }}>
           <input class="input" value={q} onInput={(e) => setQ((e.target as HTMLInputElement).value)} />
-          <button class="btn" type="submit" disabled={busy}>{busy ? <span class="spinner" /> : <Icon name="search" />}Rechercher</button>
+          <button class="btn" type="submit" disabled={busy}>{busy ? <span class="spinner" /> : <Icon name="search" />}{tr('Rechercher')}</button>
         </form>
         {results && (
           <div style={{ marginTop: 10, maxHeight: 240, overflow: 'auto' }}>
-            {!results.length && <div class="empty-res">Aucun résultat</div>}
+            {!results.length && <div class="empty-res">{tr('Aucun résultat')}</div>}
             {results.map((g) => <div class="result" onClick={() => pick(g)}><Icon name="pin" width={18} /><div><b>{g.label}</b><div class="meta">{g.lat?.toFixed(4)}, {g.lon?.toFixed(4)}</div></div></div>)}
           </div>
         )}
         <div class="row" style={{ marginTop: 14 }}>
-          <Field label="Latitude"><input class="input" value={lat} placeholder="50.6292" onInput={(e) => setLat((e.target as HTMLInputElement).value.replace(',', '.'))} /></Field>
-          <Field label="Longitude"><input class="input" value={lon} placeholder="3.0573" onInput={(e) => setLon((e.target as HTMLInputElement).value.replace(',', '.'))} /></Field>
+          <Field label={tr('Latitude')}><input class="input" value={lat} placeholder="50.6292" onInput={(e) => setLat((e.target as HTMLInputElement).value.replace(',', '.'))} /></Field>
+          <Field label={tr('Longitude')}><input class="input" value={lon} placeholder="3.0573" onInput={(e) => setLon((e.target as HTMLInputElement).value.replace(',', '.'))} /></Field>
         </div>
       </div>
     </Modal>
@@ -399,7 +400,7 @@ export function MapPrintDialog() {
   const rp = root ? s.data.persons.get(root) : undefined;
   const [style, setStyle] = useState<BaseStyle>(p.base === 'satellite' ? 'satellite' : 'epure');
   const [fmt, setFmt] = useState<keyof typeof FORMATS>('a4l');
-  const [title, setTitle] = useState(rp ? `Les lieux de la famille de ${displayName(rp)}` : 'Carte de la famille');
+  const [title, setTitle] = useState(rp ? tr('Les lieux de la famille de {0}', displayName(rp)) : tr('Carte de la famille'));
   const [subtitle, setSubtitle] = useState('');
   const [pins, setPins] = useState(p.mode !== 'heat');
   const [heat, setHeat] = useState(p.mode !== 'pins');
@@ -417,18 +418,18 @@ export function MapPrintDialog() {
     return { north: n + dy, south: so - dy, east: e + dx, west: w - dx };
   }, [res]);
   const build = async () => {
-    setBusy('Préparation de la carte…');
+    setBusy(tr('Préparation de la carte…'));
     const [, w, h] = FORMATS[fmt];
     try {
       const c = await renderMap({
         width: w / 2, height: h / 2, bounds, style, spots: res.spots, migrations: res.migrations, pins, heat, showMigrations: mig,
-        title, subtitle, legend, cats: p.cats, onProgress: (d, t) => setBusy(`Téléchargement du fond de carte… ${Math.round((d / t) * 100)} %`),
+        title, subtitle, legend, cats: p.cats, onProgress: (d, t) => setBusy(tr('Téléchargement du fond de carte… {0} %', Math.round((d / t) * 100))),
       });
       canvasRef.current = c;
       setImg(c.toDataURL('image/jpeg', 0.85));
     } catch (e) {
       console.error(e);
-      toast("Impossible de générer l'image de la carte (connexion Internet requise pour le fond de carte).", { kind: 'err' });
+      toast(tr('Impossible de générer l\'image de la carte (connexion Internet requise pour le fond de carte).'), { kind: 'err' });
     } finally { setBusy(null); }
   };
   useEffect(() => { void build(); }, [style, fmt, pins, heat, mig, legend]);
@@ -445,45 +446,45 @@ export function MapPrintDialog() {
     setTimeout(() => { window.print(); setTimeout(() => { area.remove(); st.remove(); }, 500); }, 80);
   };
   const exportPng = async () => {
-    setBusy('Génération en haute définition…');
+    setBusy(tr('Génération en haute définition…'));
     try {
       const [, w, h] = FORMATS[fmt];
       const c = await renderMap({ width: w, height: h, bounds, style, spots: res.spots, migrations: res.migrations, pins, heat, showMigrations: mig, title, subtitle, legend, cats: p.cats });
       const blob: Blob = await new Promise((r, j) => c.toBlob((b) => (b ? r(b) : j(new Error('png'))), 'image/png'));
-      await download(`${(title || 'carte').replace(/[\\/:*?"<>|&#']+/g, ' ').trim()}.png`, blob, 'image/png', 'Carte enregistrée');
-    } catch (e) { console.error(e); toast("L'export de la carte a échoué.", { kind: 'err' }); } finally { setBusy(null); }
+      await download(`${(title || 'carte').replace(/[\\/:*?"<>|&#']+/g, ' ').trim()}.png`, blob, 'image/png', tr('Carte enregistrée'));
+    } catch (e) { console.error(e); toast(tr('L\'export de la carte a échoué.'), { kind: 'err' }); } finally { setBusy(null); }
   };
   void tileSource;
   return (
-    <Modal wide="x" title="Imprimer la carte" footer={<>
-      <span class="muted" style={{ fontSize: 12.5 }}>{res.spots.length} lieux · {res.refs} événements</span>
+    <Modal wide="x" title={tr('Imprimer la carte')} footer={<>
+      <span class="muted" style={{ fontSize: 12.5 }}>{trn(res.spots.length, '{0} lieu', '{0} lieux')} · {trn(res.refs, '{0} événement', '{0} événements')}</span>
       <div class="grow" />
-      <button class="btn" disabled={!!busy} onClick={() => void exportPng()}><Icon name="image" />PNG haute définition</button>
-      <button class="btn primary" disabled={!img || !!busy} onClick={doPrint}><Icon name="print" />Imprimer / PDF</button>
+      <button class="btn" disabled={!!busy} onClick={() => void exportPng()}><Icon name="image" />{tr('PNG haute définition')}</button>
+      <button class="btn primary" disabled={!img || !!busy} onClick={doPrint}><Icon name="print" />{tr('Imprimer / PDF')}</button>
     </>}>
       <div class="modal-b">
         <div class="charts-layout" style={{ gridTemplateColumns: '280px 1fr' }}>
           <div>
-            <Field label="Style">
+            <Field label={tr('Style')}>
               <div class="chart-type" style={{ marginBottom: 0 }}>
-                <button class={style === 'epure' ? 'on' : ''} onClick={() => setStyle('epure')}><Icon name="file" width={26} />Épuré</button>
-                <button class={style === 'satellite' ? 'on' : ''} onClick={() => setStyle('satellite')}><Icon name="image" width={26} />Satellite</button>
-                <button class={style === 'plan' ? 'on' : ''} onClick={() => setStyle('plan')}><Icon name="pin" width={26} />Plan</button>
-                <button class={style === 'aucun' ? 'on' : ''} onClick={() => setStyle('aucun')}><Icon name="circle" width={26} />Sans fond</button>
+                <button class={style === 'epure' ? 'on' : ''} onClick={() => setStyle('epure')}><Icon name="file" width={26} />{tr('Épuré')}</button>
+                <button class={style === 'satellite' ? 'on' : ''} onClick={() => setStyle('satellite')}><Icon name="image" width={26} />{tr('Satellite')}</button>
+                <button class={style === 'plan' ? 'on' : ''} onClick={() => setStyle('plan')}><Icon name="pin" width={26} />{tr('Plan')}</button>
+                <button class={style === 'aucun' ? 'on' : ''} onClick={() => setStyle('aucun')}><Icon name="circle" width={26} />{tr('Sans fond')}</button>
               </div>
             </Field>
-            <Field label="Format">
+            <Field label={tr('Format')}>
               <select class="select" value={fmt} onChange={(e) => setFmt((e.target as HTMLSelectElement).value as any)}>
                 {Object.entries(FORMATS).map(([k, v]) => <option value={k}>{v[0]}</option>)}
               </select>
             </Field>
-            <Field label="Titre"><input class="input" value={title} onInput={(e) => setTitle((e.target as HTMLInputElement).value)} onBlur={() => void build()} /></Field>
-            <Field label="Sous-titre"><input class="input" placeholder="ex. Naissances et mariages, 1650-1950" value={subtitle} onInput={(e) => setSubtitle((e.target as HTMLInputElement).value)} onBlur={() => void build()} /></Field>
-            <Check checked={pins} onChange={setPins}>Épingles avec le nombre d'événements</Check>
-            <Check checked={heat} onChange={setHeat}>Carte de chaleur</Check>
-            <Check checked={mig} onChange={setMig}>Migrations</Check>
-            <Check checked={legend} onChange={setLegend}>Légende</Check>
-            <p class="muted-3" style={{ fontSize: 12 }}>Les filtres de la carte (personnes, événements, période) s'appliquent à l'impression. Le fond de carte nécessite une connexion Internet.</p>
+            <Field label={tr('Titre')}><input class="input" value={title} onInput={(e) => setTitle((e.target as HTMLInputElement).value)} onBlur={() => void build()} /></Field>
+            <Field label={tr('Sous-titre')}><input class="input" placeholder={tr('ex. Naissances et mariages, 1650-1950')} value={subtitle} onInput={(e) => setSubtitle((e.target as HTMLInputElement).value)} onBlur={() => void build()} /></Field>
+            <Check checked={pins} onChange={setPins}>{tr('Épingles avec le nombre d\'événements')}</Check>
+            <Check checked={heat} onChange={setHeat}>{tr('Carte de chaleur')}</Check>
+            <Check checked={mig} onChange={setMig}>{tr('Migrations')}</Check>
+            <Check checked={legend} onChange={setLegend}>{tr('Légende')}</Check>
+            <p class="muted-3" style={{ fontSize: 12 }}>{tr('Les filtres de la carte (personnes, événements, période) s\'appliquent à l\'impression. Le fond de carte nécessite une connexion Internet.')}</p>
           </div>
           <div class="chart-preview" style={{ height: 'min(62vh, 640px)', minHeight: 320 }}>
             <div class="stage">

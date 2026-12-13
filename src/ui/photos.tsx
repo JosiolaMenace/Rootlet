@@ -6,6 +6,7 @@ import { getBlob, putBlob } from '../model/db';
 import { newId } from '../model/store';
 import { Icon } from './icons';
 import { useMenu } from './common';
+import { tr, trn } from '../i18n';
 
 async function loadImage(file: Blob): Promise<HTMLImageElement> {
   const url = URL.createObjectURL(file);
@@ -49,7 +50,7 @@ export async function processImage(file: Blob, maxSide = 1600): Promise<{ blob: 
 export async function addPhotos(pid: string, files: File[]) {
   const s = store.value;
   if (!s) return;
-  loading.value = files.length > 1 ? `Ajout de ${files.length} photos…` : 'Ajout de la photo…';
+  loading.value = trn(files.length, 'Ajout de la photo…', 'Ajout de {0} photos…');
   try {
     const metas: PhotoMeta[] = [];
     for (const f of files) {
@@ -61,15 +62,15 @@ export async function addPhotos(pid: string, files: File[]) {
         metas.push({ id, name: f.name || `${id}.jpg`, thumb: r.thumb, w: r.w, h: r.h });
       } catch (e) {
         console.error(e);
-        toast(`Image illisible : ${f.name}`, { kind: 'err' });
+        toast(tr('Image illisible : {0}', f.name), { kind: 'err' });
       }
     }
     if (!metas.length) return;
-    s.transact(metas.length > 1 ? 'Ajout de photos' : 'Ajout d’une photo', (tx) => {
+    s.transact(trn(metas.length, 'Ajout d’une photo', 'Ajout de photos'), (tx) => {
       for (const m of metas) tx.putPhoto(m);
       tx.editPerson(pid, (p) => { p.photos.push(...metas.map((m) => m.id)); if (!p.photo) p.photo = metas[0].id; });
     });
-    toast(metas.length > 1 ? `${metas.length} photos ajoutées.` : 'Photo ajoutée.');
+    toast(trn(metas.length, 'Photo ajoutée.', '{0} photos ajoutées.'));
   } finally { loading.value = null; }
 }
 
@@ -79,7 +80,7 @@ export function PhotoGrid({ pid }: { pid: string }) {
   const p = s.data.persons.get(pid);
   const menu = useMenu();
   if (!p) return null;
-  if (!p.photos.length) return <p class="muted">Aucune photo pour l'instant. Les photos restent sur cet appareil.</p>;
+  if (!p.photos.length) return <p class="muted">{tr('Aucune photo pour l\'instant. Les photos restent sur cet appareil.')}</p>;
   return (
     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(120px, 1fr))', gap: 12 }}>
       {p.photos.map((id) => {
@@ -91,10 +92,10 @@ export function PhotoGrid({ pid }: { pid: string }) {
               onClick={() => openModal({ type: 'photo', photoId: id })} />
             <button class="icon-btn sm" style={{ position: 'absolute', top: 6, right: 6, background: 'var(--surface)' }}
               onClick={(e) => menu.open(e, [
-                { label: 'Définir comme photo de profil', icon: 'profile', onClick: () => s.transact('Photo de profil', (tx) => tx.editPerson(pid, (x) => { x.photo = id; })) },
-                { label: 'Modifier la légende', icon: 'edit', onClick: () => { const c = prompt('Légende de la photo', ph.caption ?? ''); if (c !== null) s.transact('Légende', (tx) => tx.putPhoto({ ...ph, caption: c || undefined })); } },
+                { label: tr('Définir comme photo de profil'), icon: 'profile', onClick: () => s.transact(tr('Photo de profil'), (tx) => tx.editPerson(pid, (x) => { x.photo = id; })) },
+                { label: tr('Modifier la légende'), icon: 'edit', onClick: () => { const c = prompt(tr('Légende de la photo'), ph.caption ?? ''); if (c !== null) s.transact(tr('Légende'), (tx) => tx.putPhoto({ ...ph, caption: c || undefined })); } },
                 { sep: true, label: '' },
-                { label: 'Retirer la photo', icon: 'trash', danger: true, onClick: () => s.transact('Suppression de photo', (tx) => {
+                { label: tr('Retirer la photo'), icon: 'trash', danger: true, onClick: () => s.transact(tr('Suppression de photo'), (tx) => {
                   tx.editPerson(pid, (x) => { x.photos = x.photos.filter((y) => y !== id); if (x.photo === id) x.photo = x.photos[0]; });
                   const stillUsed = [...tx.data.persons.values()].some((o) => o.id !== pid && o.photos.includes(id));
                   if (!stillUsed) tx.delPhoto(id);

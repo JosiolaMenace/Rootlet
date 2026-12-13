@@ -9,7 +9,7 @@
 **L'arbre généalogique de MyHeritage, mais gratuit, sans compte et sans limite de 250 personnes.**
 Plus clair qu'Ahnenblatt, plus simple qu'Ancestris ou Gramps. Disponible pour Windows, macOS et Linux.
 
-[**⬇ Télécharger Rootlet**](../../releases/latest) · [Fonctionnalités](#fonctionnalités) · [Comparatif](#rootlet-face-aux-autres-logiciels-de-généalogie) · [Carte](#carte-de-la-famille) · [Impression](#impression-darbres-généalogiques) · [Soutenir](#soutenir-rootlet) · [English](README.md)
+[**⬇ Télécharger Rootlet**](../../releases/latest) · [Langues](#disponible-en-7-langues) · [Fonctionnalités](#fonctionnalités) · [Comparatif](#rootlet-face-aux-autres-logiciels-de-généalogie) · [Carte](#carte-de-la-famille) · [Impression](#impression-darbres-généalogiques) · [Soutenir](#soutenir-rootlet) · [English](README.md)
 
 [![Soutenir Rootlet sur Ko-fi](https://img.shields.io/badge/Ko--fi-Offrir%20un%20caf%C3%A9-FF5E5B?logo=kofi&logoColor=white)](https://ko-fi.com/josiolamenace)
 
@@ -18,6 +18,15 @@ Plus clair qu'Ahnenblatt, plus simple qu'Ancestris ou Gramps. Disponible pour Wi
 </div>
 
 Rootlet est un **logiciel d'arbre généalogique gratuit** qui s'installe sur votre ordinateur, comme un vrai logiciel. Vous construisez votre généalogie avec un **arbre interactif** inspiré de « Mon arbre » de MyHeritage. Vous **importez votre fichier GEDCOM** depuis MyHeritage, Geneanet, Ancestry, Heredis, Ahnenblatt, Ancestris ou Gramps. Vous **imprimez des arbres modernes** sur autant de générations que vous voulez. Tout reste **sur votre ordinateur** : pas d'abonnement, pas de compte, pas de publicité, et aucune donnée envoyée sur Internet.
+
+## Disponible en 7 langues
+
+| | | | |
+|---|---|---|---|
+| 🇬🇧 **English** | 🇫🇷 **Français** | 🇪🇸 **Español** | 🇩🇪 **Deutsch** |
+| 🇮🇹 **Italiano** | 🇵🇹 **Português** | 🇵🇱 **Polski** | |
+
+Rootlet s'ouvre dans la langue de votre ordinateur ou de votre téléphone, et en anglais sinon. Vous pouvez en changer à tout moment avec le bouton drapeau en haut à droite, sur l'écran d'accueil ou dans les paramètres. Les dates, les noms des mois, les liens de parenté et les arbres imprimés suivent la langue choisie. L'installeur Windows est traduit lui aussi.
 
 ## Télécharger et installer
 
@@ -34,9 +43,9 @@ Rootlet est un **logiciel d'arbre généalogique gratuit** qui s'installe sur vo
 
 ## Vos arbres sont des fichiers, sur votre ordinateur
 
-- Chaque arbre est **enregistré automatiquement** dans `Documents/Rootlet/Arbres`, sous la forme d'un fichier `.rootlet` qui contient aussi les photos.
+- Chaque arbre est **enregistré automatiquement** dans `Documents/Rootlet/Trees` (ou `Arbres` si vous utilisiez déjà Rootlet), sous la forme d'un fichier `.rootlet` qui contient aussi les photos.
 - Vous pouvez **copier ces fichiers** sur une clé USB, un disque externe, OneDrive, Dropbox ou Google Drive. En double-cliquant sur un fichier `.rootlet` ou `.ged`, il s'ouvre dans Rootlet.
-- Un arbre supprimé n'est pas effacé : il est déplacé dans `Documents/Rootlet/Corbeille`.
+- Un arbre supprimé n'est pas effacé : il est déplacé dans la corbeille de Rootlet (`Documents/Rootlet/Trash`, ou `Corbeille` si vous utilisiez déjà Rootlet).
 - Rootlet ouvre aussi les fichiers **GEDCOM**, le format standard de la généalogie, et exporte dans ce même format, pour que vous ne soyez jamais prisonnier d'un logiciel.
 
 ## Fonctionnalités
@@ -137,9 +146,11 @@ Les découvertes automatiques dans les archives et les correspondances ADN de My
 
 **Comment transférer mon arbre MyHeritage vers Rootlet ?** Sur MyHeritage, exportez votre arbre au format GEDCOM (menu Arbre → Gérer les arbres, puis l'export GEDCOM). Dans Rootlet, cliquez sur « Importer un GEDCOM ». Personnes, familles, événements, lieux et notes sont repris.
 
-**Mes données sont-elles envoyées sur Internet ?** Non. Rootlet fonctionne entièrement hors ligne et n'a aucun serveur.
+**Mes données sont-elles envoyées sur Internet ?** Non. Rootlet fonctionne entièrement hors ligne et n'a aucun serveur. Seuls le fond de carte et la localisation automatique des lieux utilisent Internet, quand vous ouvrez la vue Carte.
 
-**Comment sauvegarder mon arbre ?** Il est enregistré automatiquement dans `Documents/Rootlet/Arbres`. Copiez ce dossier où vous voulez (clé USB, cloud). Le menu ☰ → Exporter / sauvegarder permet aussi d'enregistrer une copie ou un GEDCOM.
+**Dans quelles langues Rootlet existe-t-il ?** Anglais, français, espagnol, allemand, italien, portugais et polonais. Rootlet suit la langue de votre appareil et vous pouvez la changer avec le bouton drapeau.
+
+**Comment sauvegarder mon arbre ?** Il est enregistré automatiquement dans `Documents/Rootlet`. Copiez ce dossier où vous voulez (clé USB, cloud). Le menu ☰ → Exporter / sauvegarder permet aussi d'enregistrer une copie ou un GEDCOM.
 
 ---
 
@@ -172,6 +183,7 @@ L'interface est écrite en TypeScript et [Preact](https://preactjs.com). L'appli
 - `src/views` : mises en page et rendu canvas des arbres
 - `src/charts` : graphiques SVG imprimables
 - `src/ui` : interface
+- `src/i18n` : traductions (textes source en français, un dictionnaire JSON par langue)
 - `src-tauri` : application de bureau (fenêtre, fichiers dans Documents/Rootlet, association des fichiers .ged et .rootlet)
 
 ### Publier une nouvelle version

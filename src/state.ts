@@ -8,6 +8,7 @@ import { exportGedcom, type ExportOptions } from './gedcom/export';
 import { generateTree } from './model/sample';
 import { onSettings } from './model/settings';
 import * as desk from './desktop';
+import { tr, trn } from './i18n';
 
 export type View = 'family' | 'pedigree' | 'descendants' | 'fan' | 'list' | 'map' | 'charts' | 'tools';
 export type Relation = 'father' | 'mother' | 'brother' | 'sister' | 'spouse' | 'son' | 'daughter' | 'sibling' | 'child' | 'parent' | 'person';
@@ -90,7 +91,7 @@ async function flush() {
     for (const id of d.families) s.dirty.families.add(id);
     for (const id of d.photos) s.dirty.photos.add(id);
     s.dirty.meta = true;
-    toast("L'enregistrement a échoué. Vos données restent en mémoire, exportez une sauvegarde.", { kind: 'err' });
+    toast(tr('L\'enregistrement a échoué. Vos données restent en mémoire, exportez une sauvegarde.'), { kind: 'err' });
   }).finally(() => { saving = null; });
   await saving;
 }
@@ -158,7 +159,7 @@ export async function mirrorNow() {
   if (mirroring) await mirroring;
   mirroring = mirrorTree(s.data).catch((e) => {
     console.error(e);
-    toast("Impossible d'écrire le fichier de l'arbre dans Documents/Rootlet.", { kind: 'err' });
+    toast(tr('Impossible d\'écrire le fichier de l\'arbre dans Documents/Rootlet.'), { kind: 'err' });
   }).finally(() => { mirroring = null; });
   await mirroring;
 }
@@ -295,7 +296,7 @@ export async function boot() {
     void db.requestPersistence();
   } catch (e) {
     console.error(e);
-    toast("Le stockage local du navigateur est indisponible : les modifications ne seront pas conservées. Pensez à exporter.", { kind: 'err', ms: 9000 });
+    toast(tr('Le stockage local du navigateur est indisponible : les modifications ne seront pas conservées. Pensez à exporter.'), { kind: 'err', ms: 9000 });
   } finally {
     booted.value = true;
   }
@@ -303,10 +304,10 @@ export async function boot() {
 
 export async function openTree(id: string) {
   await flush();
-  loading.value = 'Ouverture de l’arbre…';
+  loading.value = tr('Ouverture de l’arbre…');
   try {
     const data = await db.loadTree(id);
-    if (!data) { toast('Arbre introuvable.', { kind: 'err' }); return; }
+    if (!data) { toast(tr('Arbre introuvable.'), { kind: 'err' }); return; }
     attach(data);
   } finally { loading.value = null; }
 }
@@ -319,7 +320,7 @@ export function closeTree() {
 
 export async function createTree(name: string): Promise<void> {
   await flush();
-  const t = emptyTree(name.trim() || 'Mon arbre');
+  const t = emptyTree(name.trim() || tr('Mon arbre'));
   await db.saveTreeFull(t);
   attach(t);
   await refreshTreeList();
@@ -328,9 +329,9 @@ export async function createTree(name: string): Promise<void> {
 
 export async function createSampleTree() {
   await flush();
-  loading.value = 'Création de l’arbre d’exemple…';
+  loading.value = tr('Création de l’arbre d’exemple…');
   await new Promise((r) => setTimeout(r, 30));
-  const t = generateTree(320, Math.floor(Math.random() * 1000), 'Famille Exemple');
+  const t = generateTree(320, Math.floor(Math.random() * 1000), tr('Famille Exemple'));
   await db.saveTreeFull(t);
   attach(t);
   await refreshTreeList();
@@ -341,7 +342,7 @@ export async function createSampleTree() {
 
 export async function importGedcomFile(file: File, mode: 'new' | 'replace' = 'new') {
   await flush();
-  loading.value = 'Import du fichier GEDCOM…';
+  loading.value = tr('Import du fichier GEDCOM…');
   await new Promise((r) => setTimeout(r, 30));
   try {
     const buf = await file.arrayBuffer();
@@ -350,17 +351,17 @@ export async function importGedcomFile(file: File, mode: 'new' | 'replace' = 'ne
       tree.meta.id = store.value.data.meta.id;
       tree.meta.name = store.value.data.meta.name;
     }
-    if (!tree.persons.size) { toast('Aucune personne trouvée dans ce fichier.', { kind: 'err' }); return; }
+    if (!tree.persons.size) { toast(tr('Aucune personne trouvée dans ce fichier.'), { kind: 'err' }); return; }
     await db.saveTreeFull(tree);
     attach(tree);
     view.value = 'family';
     await refreshTreeList();
     void mirrorNow();
-    toast(`${report.persons.toLocaleString('fr')} personnes et ${report.families.toLocaleString('fr')} familles importées${report.warnings.length ? ` (${report.warnings.length} avertissements)` : ''}.`);
+    toast(trn(report.persons, '{0} personne importée', '{0} personnes importées') + ', ' + trn(report.families, '{0} famille', '{0} familles') + (report.warnings.length ? ' (' + trn(report.warnings.length, '{0} avertissement', '{0} avertissements') + ')' : '') + '.');
     if (report.warnings.length) console.warn(report.warnings);
   } catch (e) {
     console.error(e);
-    toast("Impossible de lire ce fichier GEDCOM.", { kind: 'err' });
+    toast(tr('Impossible de lire ce fichier GEDCOM.'), { kind: 'err' });
   } finally { loading.value = null; }
 }
 
@@ -371,11 +372,11 @@ export async function download(name: string, content: BlobPart, type: string, do
     try {
       const path = await desk.saveFileDialog(name, new Uint8Array(await blob.arrayBuffer()));
       if (!path) return false;
-      toast(`${done ?? 'Fichier enregistré'} : ${desk.fileNameOf(path)}`, { action: { label: 'Afficher', run: () => { void desk.reveal(path); } } });
+      toast(`${done ?? tr('Fichier enregistré')} : ${desk.fileNameOf(path)}`, { action: { label: tr('Afficher'), run: () => { void desk.reveal(path); } } });
       return true;
     } catch (e) {
       console.error(e);
-      toast("L'enregistrement du fichier a échoué.", { kind: 'err' });
+      toast(tr('L\'enregistrement du fichier a échoué.'), { kind: 'err' });
       return false;
     }
   }
@@ -395,7 +396,7 @@ export function exportCurrentGedcom(opts: ExportOptions = {}) {
   if (!s) return;
   const txt = exportGedcom(s.data, opts);
   download(`${safeName(s.data.meta.name)}.ged`, '﻿' + txt, 'text/plain;charset=utf-8');
-  toast('Fichier GEDCOM exporté.');
+  toast(tr('Fichier GEDCOM exporté.'));
 }
 
 // ---------- full backup (.rootlet = JSON + photos) ----------
@@ -407,16 +408,16 @@ export async function exportBackup() {
   const s = store.value;
   if (!s) return;
   await flush();
-  loading.value = 'Préparation de la sauvegarde…';
+  loading.value = tr('Préparation de la sauvegarde…');
   let json: string;
   try { json = await serializeTree(s.data); } finally { loading.value = null; }
   const d = new Date();
-  await download(`${safeName(s.data.meta.name)} ${d.toISOString().slice(0, 10)}.rootlet`, json, 'application/json', 'Sauvegarde complète enregistrée (photos incluses)');
+  await download(`${safeName(s.data.meta.name)} ${d.toISOString().slice(0, 10)}.rootlet`, json, 'application/json', tr('Sauvegarde complète enregistrée (photos incluses)'));
 }
 
 export async function importBackup(file: File) {
   await flush();
-  loading.value = 'Ouverture de l’arbre…';
+  loading.value = tr('Ouverture de l’arbre…');
   try {
     const json = JSON.parse(await file.text());
     if (json.format !== 'rootlet-backup') throw new Error('format');
@@ -427,17 +428,17 @@ export async function importBackup(file: File) {
       if ((json.meta.updated ?? 0) > existing.updated) data = await restoreData(json, existing.id);
       else { const d = await db.loadTree(existing.id); if (!d) throw new Error('load'); data = d; }
     } else if (existing) {
-      data = await restoreData(json, newId('T'), json.meta.name + (trees.value.some((t) => t.name === json.meta.name) ? ' (restauré)' : ''));
+      data = await restoreData(json, newId('T'), json.meta.name + (trees.value.some((t) => t.name === json.meta.name) ? tr(' (restauré)') : ''));
     } else {
       data = await restoreData(json, json.meta.id ?? newId('T'));
     }
     attach(data);
     await refreshTreeList();
     void mirrorNow();
-    toast(`${data.meta.name} : ${data.persons.size.toLocaleString('fr')} personnes.`);
+    toast(`${data.meta.name} : ${trn(data.persons.size, '{0} personne', '{0} personnes')}.`);
   } catch (e) {
     console.error(e);
-    toast("Ce fichier n'est pas une sauvegarde Rootlet valide.", { kind: 'err' });
+    toast(tr('Ce fichier n\'est pas une sauvegarde Rootlet valide.'), { kind: 'err' });
   } finally { loading.value = null; }
 }
 
@@ -460,20 +461,20 @@ export async function duplicateTree(id: string) {
   for (const b of await db.allBlobs(id)) await db.putBlob(nid, b.id, b.blob);
   await refreshTreeList();
   await mirrorById(nid);
-  toast('Arbre dupliqué.');
+  toast(tr('Arbre dupliqué.'));
 }
 
 export async function renameCurrent(name: string) {
   const s = store.value;
   if (!s || !name.trim()) return;
-  s.transact('Renommer l’arbre', (tx) => tx.setMeta({ name: name.trim() }));
+  s.transact(tr('Renommer l’arbre'), (tx) => tx.setMeta({ name: name.trim() }));
 }
 
 export { mirrorById };
 
 /** Where trees are stored, for user-facing texts. */
 export function storageWhere() {
-  return desk.isDesktop ? 'sur cet ordinateur, dans Documents/Rootlet' : 'dans ce navigateur';
+  return desk.isDesktop ? tr('sur cet ordinateur, dans Documents/Rootlet') : tr('dans ce navigateur');
 }
 
 export function revealLibrary() {
@@ -484,11 +485,11 @@ export function undo() {
   const s = store.value;
   if (!s?.canUndo()) return;
   const l = s.undo();
-  toast(`Annulé : ${l}`, { action: { label: 'Rétablir', run: redo } });
+  toast(tr('Annulé : {0}', l), { action: { label: tr('Rétablir'), run: redo } });
 }
 export function redo() {
   const s = store.value;
   if (!s?.canRedo()) return;
   const l = s.redo();
-  toast(`Rétabli : ${l}`);
+  toast(tr('Rétabli : {0}', l));
 }

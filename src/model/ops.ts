@@ -2,6 +2,7 @@
 import type { Family, GEvent, Person, RelType, Sex } from './types';
 import { newId, type Tx } from './store';
 import { spouseIn } from './relations';
+import { tr } from '../i18n';
 
 export interface PersonInput {
   sex?: Sex;
@@ -52,8 +53,8 @@ export function addPerson(tx: Tx, input: PersonInput): Person {
 
 /** Put a person into the right partner slot of a family according to sex. */
 function placePartner(f: Family, p: Person) {
-  if (p.sex === 'F') { if (!f.wife) f.wife = p.id; else if (!f.husb) f.husb = p.id; else throw new Error('Cette famille a déjà deux partenaires.'); }
-  else { if (!f.husb) f.husb = p.id; else if (!f.wife) f.wife = p.id; else throw new Error('Cette famille a déjà deux partenaires.'); }
+  if (p.sex === 'F') { if (!f.wife) f.wife = p.id; else if (!f.husb) f.husb = p.id; else throw new Error(tr('Cette famille a déjà deux partenaires.')); }
+  else { if (!f.husb) f.husb = p.id; else if (!f.wife) f.wife = p.id; else throw new Error(tr('Cette famille a déjà deux partenaires.')); }
 }
 
 /** Returns the main parent family of a child, creating an empty one if needed. */
@@ -73,7 +74,7 @@ export function addParent(tx: Tx, childId: string, input: PersonInput): Person {
   const slot = sex === 'F' ? 'wife' : 'husb';
   if (fam[slot]) {
     const other = slot === 'wife' ? 'husb' : 'wife';
-    if (fam[other]) throw new Error('Cette personne a déjà deux parents.');
+    if (fam[other]) throw new Error(tr('Cette personne a déjà deux parents.'));
   }
   const parent = addPerson(tx, { ...input, sex });
   tx.editFamily(fam.id, (f) => placePartner(f, parent));

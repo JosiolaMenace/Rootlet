@@ -9,17 +9,24 @@
 **MyHeritage's family tree, but free, with no account and no 250-person limit.**
 Clearer than Ahnenblatt, simpler than Ancestris or Gramps. Available for Windows, macOS and Linux.
 
-[**⬇ Download Rootlet**](../../releases/latest) · [Features](#features) · [Comparison](#rootlet-vs-other-genealogy-software) · [Map](#family-map) · [Printing](#printable-family-tree-charts) · [Support](#support-rootlet) · [Français](README.fr.md)
+[**⬇ Download Rootlet**](../../releases/latest) · [Languages](#available-in-7-languages) · [Features](#features) · [Comparison](#rootlet-vs-other-genealogy-software) · [Map](#family-map) · [Printing](#printable-family-tree-charts) · [Support](#support-rootlet) · [Français](README.fr.md)
 
 [![Support Rootlet on Ko-fi](https://img.shields.io/badge/Ko--fi-Buy%20me%20a%20coffee-FF5E5B?logo=kofi&logoColor=white)](https://ko-fi.com/josiolamenace)
 
-![Rootlet interactive family tree: family view across several generations](docs/vue-famille.png)
+![Rootlet interactive family tree: family view across several generations](docs/en/family-view.png)
 
 </div>
 
 Rootlet is **free genealogy software** that you install on your computer, like any real desktop program. You build your family history in an **interactive family tree** inspired by MyHeritage's "My tree". You **import your GEDCOM file** from MyHeritage, Geneanet, Ancestry, Heredis, Ahnenblatt, Ancestris or Gramps. You **print modern family tree charts** over as many generations as you like. Everything stays **on your computer**: no subscription, no account, no ads, and no data sent over the Internet.
 
-> The interface is currently in French. Dates, places and names can be entered in any language.
+## Available in 7 languages
+
+| | | | |
+|---|---|---|---|
+| 🇬🇧 **English** | 🇫🇷 **Français** | 🇪🇸 **Español** | 🇩🇪 **Deutsch** |
+| 🇮🇹 **Italiano** | 🇵🇹 **Português** | 🇵🇱 **Polski** | |
+
+Rootlet opens in the language of your computer or phone, and falls back to English. You can switch at any time with the flag button at the top right, on the welcome screen or in Settings. Dates, month names, relationship names (second cousin once removed, Urgroßvater, prima segunda…) and printed charts follow the chosen language. The Windows installer is translated too.
 
 ## Download and install
 
@@ -36,9 +43,9 @@ Rootlet is **free genealogy software** that you install on your computer, like a
 
 ## Your trees are files, on your computer
 
-- Each tree is **saved automatically** in `Documents/Rootlet/Arbres` as a `.rootlet` file that also contains the photos.
+- Each tree is **saved automatically** in `Documents/Rootlet/Trees` (or `Arbres` for libraries created by earlier versions) as a `.rootlet` file that also contains the photos.
 - You can **copy these files** to a USB stick, an external drive, OneDrive, Dropbox or Google Drive. Double-clicking a `.rootlet` or `.ged` file opens it in Rootlet.
-- A deleted tree is not erased: it is moved to `Documents/Rootlet/Corbeille` (the trash folder).
+- A deleted tree is not erased: it is moved to `Documents/Rootlet/Trash`.
 - Rootlet also opens **GEDCOM** files, the standard genealogy format, and exports to it too, so you are never locked into one program.
 
 ## Features
@@ -79,7 +86,9 @@ The **Map** view shows where your family lived on an **OpenStreetMap** backgroun
 
 The map background and place lookup need an Internet connection. Everything else in Rootlet works offline.
 
-![Printable map of family places, clean style](docs/carte-familiale.jpg)
+| Map view | Printable map, clean style |
+|---|---|
+| ![Family map with pins, heatmap and migrations](docs/en/map-view.png) | ![Printable map of family places, clean style](docs/en/family-map.jpg) |
 
 ## Printable family tree charts
 
@@ -97,7 +106,7 @@ For each chart, you choose the title, the number of generations, the details sho
 
 | Interactive fan chart | Printable circular chart | Dark mode |
 |---|---|---|
-| ![Family tree fan chart view](docs/vue-eventail.png) | ![Printable circular family tree](docs/graphique-circulaire.png) | ![Rootlet in dark mode](docs/theme-sombre.png) |
+| ![Family tree fan chart view](docs/en/fan-chart.png) | ![Printable circular family tree](docs/en/circular-chart.png) | ![Rootlet in dark mode](docs/en/dark-mode.png) |
 
 ## Rootlet vs other genealogy software
 
@@ -137,11 +146,13 @@ MyHeritage's automatic record matches and DNA matches are not included, since th
 
 **Is Rootlet really free?** Yes. There is no paid version, no subscription, no ads and no limit on the number of people.
 
-**How do I move my MyHeritage tree to Rootlet?** On MyHeritage, export your tree as GEDCOM (Family tree menu → Manage trees, then export to GEDCOM). In Rootlet, click "Importer un GEDCOM" (Import a GEDCOM). People, families, events, places and notes are carried over.
+**How do I move my MyHeritage tree to Rootlet?** On MyHeritage, export your tree as GEDCOM (Family tree menu → Manage trees, then export to GEDCOM). In Rootlet, click "Import a GEDCOM". People, families, events, places and notes are carried over.
 
-**Is my data sent over the Internet?** No. Rootlet works entirely offline and has no server.
+**Is my data sent over the Internet?** No. Rootlet works entirely offline and has no server. Only the map background and the automatic location of places use the Internet, when you open the Map view.
 
-**How do I back up my tree?** It is saved automatically in `Documents/Rootlet/Arbres`. Copy that folder wherever you like (USB stick, cloud). The ☰ menu → "Exporter / sauvegarder" (Export / back up) also saves a copy or a GEDCOM file.
+**Which languages are available?** English, French, Spanish, German, Italian, Portuguese and Polish. Rootlet follows your device language and you can change it from the flag button.
+
+**How do I back up my tree?** It is saved automatically in `Documents/Rootlet/Trees`. Copy that folder wherever you like (USB stick, cloud). The ☰ menu → "Export / back up" also saves a copy or a GEDCOM file.
 
 ---
 
@@ -176,6 +187,7 @@ The interface is written in TypeScript and [Preact](https://preactjs.com). The d
 - `src/views`: tree layouts and canvas rendering
 - `src/charts`: printable SVG charts
 - `src/ui`: interface
+- `src/i18n`: translations (French source strings, one JSON dictionary per language)
 - `src-tauri`: desktop app (window, files in Documents/Rootlet, .ged and .rootlet file associations)
 
 ### Releasing a new version

@@ -57,7 +57,7 @@ describe('ops & relations', () => {
     expect(kid.surname).toBe('Duhamel');
     expect(childrenOf(s.data, s.data.persons.get(spouse.id)!).map((x) => x.id)).toEqual([kid.id]);
     const roles = immediateFamily(s.data, s.data.persons.get(me.id)!).map((r) => r.role);
-    expect(roles).toEqual(['Père', 'Mère', 'Femme', 'Fils', 'Sœur']);
+    expect(roles).toEqual(['Père', 'Mère', 'Épouse', 'Fils', 'Sœur']);
     expect(relationshipPath(s.data, kid.id, sis.id)).toEqual([kid.id, me.id, dad.id, sis.id]);
     s.undo();
     expect(s.data.persons.has(kid.id)).toBe(false);

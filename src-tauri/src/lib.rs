@@ -32,15 +32,27 @@ fn err<E: std::fmt::Display>(e: E) -> String {
     e.to_string()
 }
 
-/// Documents/Rootlet (created on demand) with its "Arbres" sub-folder.
+/// Documents/Rootlet (created on demand) with its trees sub-folder.
 fn library_root(app: &AppHandle) -> Result<PathBuf, String> {
     let docs = match app.path().document_dir() {
         Ok(d) => d,
         Err(_) => app.path().home_dir().map_err(err)?.join("Documents"),
     };
     let root = docs.join("Rootlet");
-    fs::create_dir_all(root.join("Arbres")).map_err(err)?;
+    fs::create_dir_all(trees_dir(&root)).map_err(err)?;
     Ok(root)
+}
+
+/// Trees folder: "Arbres" for libraries created by Rootlet 1.0 to 1.2, "Trees" otherwise.
+fn trees_dir(root: &Path) -> PathBuf {
+    let old = root.join("Arbres");
+    if old.is_dir() { old } else { root.join("Trees") }
+}
+
+/// Trash folder: "Corbeille" if it already exists, "Trash" otherwise.
+fn trash_dir(root: &Path) -> PathBuf {
+    let old = root.join("Corbeille");
+    if old.is_dir() { old } else { root.join("Trash") }
 }
 
 fn header(request: &Request<'_>, name: &str) -> Option<String> {
@@ -95,12 +107,12 @@ fn modified_ms(meta: &fs::Metadata) -> u64 {
 
 #[tauri::command]
 fn library_dir(app: AppHandle) -> Result<String, String> {
-    Ok(library_root(&app)?.join("Arbres").to_string_lossy().into_owned())
+    Ok(trees_dir(&library_root(&app)?).to_string_lossy().into_owned())
 }
 
 #[tauri::command]
 fn list_library(app: AppHandle) -> Result<Vec<FileEntry>, String> {
-    let dir = library_root(&app)?.join("Arbres");
+    let dir = trees_dir(&library_root(&app)?);
     let mut out = Vec::new();
     for entry in fs::read_dir(&dir).map_err(err)? {
         let entry = entry.map_err(err)?;
@@ -128,8 +140,8 @@ fn read_file(path: String) -> Result<Response, String> {
 #[tauri::command]
 fn write_library_file(app: AppHandle, request: Request<'_>) -> Result<String, String> {
     let bytes = body_bytes(&request)?;
-    let dir = library_root(&app)?.join("Arbres");
-    let wanted = safe_file_name(&header(&request, "x-file-name").unwrap_or_else(|| "Arbre".into()));
+    let dir = trees_dir(&library_root(&app)?);
+    let wanted = safe_file_name(&header(&request, "x-file-name").unwrap_or_else(|| "Tree".into()));
     let previous = header(&request, "x-replace").filter(|p| !p.is_empty()).map(PathBuf::from);
     let tree_id = header(&request, "x-tree-id").unwrap_or_default();
 
@@ -167,18 +179,18 @@ fn file_has_tree_id(path: &Path, id: &str) -> bool {
         .unwrap_or(false)
 }
 
-/// Moves a library file to Documents/Rootlet/Corbeille instead of deleting it.
+/// Moves a library file to the Rootlet trash folder instead of deleting it.
 #[tauri::command]
 fn trash_library_file(app: AppHandle, path: String) -> Result<(), String> {
     let root = library_root(&app)?;
     let src = PathBuf::from(&path);
-    if !src.starts_with(root.join("Arbres")) || !src.exists() {
+    if !src.starts_with(trees_dir(&root)) || !src.exists() {
         return Ok(());
     }
-    let trash = root.join("Corbeille");
+    let trash = trash_dir(&root);
     fs::create_dir_all(&trash).map_err(err)?;
     let stamp = SystemTime::now().duration_since(UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0);
-    let name = src.file_stem().map(|s| s.to_string_lossy().into_owned()).unwrap_or_else(|| "Arbre".into());
+    let name = src.file_stem().map(|s| s.to_string_lossy().into_owned()).unwrap_or_else(|| "Tree".into());
     fs::rename(&src, trash.join(format!("{name} {stamp}.rootlet"))).map_err(err)?;
     let _ = fs::remove_file(src.with_extension("rootlet-prev"));
     Ok(())

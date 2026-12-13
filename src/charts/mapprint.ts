@@ -1,6 +1,7 @@
 // High-resolution static map rendering for printing / PNG export (tiles + pins + heatmap + legend).
 import type { MapSpot, Migration, Cat } from '../model/mapdata';
 import { CATS, CAT_COLOR } from '../model/mapdata';
+import { tr, trn, fmtDay } from '../i18n';
 
 export type BaseStyle = 'epure' | 'satellite' | 'plan' | 'aucun';
 
@@ -11,12 +12,12 @@ export function tileSource(style: BaseStyle, dark = false): TileSource | null {
     case 'epure': return {
       url: (z, x, y) => `https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_${dark ? 'Dark' : 'Light'}_Gray_Base/MapServer/tile/${z}/${y}/${x}`,
       overlay: (z, x, y) => `https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_${dark ? 'Dark' : 'Light'}_Gray_Reference/MapServer/tile/${z}/${y}/${x}`,
-      attribution: 'Fond © Esri, HERE, Garmin · © OpenStreetMap contributors', max: 16,
+      attribution: tr('Fond © Esri, HERE, Garmin · © OpenStreetMap contributors'), max: 16,
     };
     case 'satellite': return {
       url: (z, x, y) => `https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${z}/${y}/${x}`,
       overlay: (z, x, y) => `https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/${z}/${y}/${x}`,
-      attribution: 'Imagerie © Esri, Maxar, Earthstar Geographics · © OpenStreetMap contributors', max: 18,
+      attribution: tr('Imagerie © Esri, Maxar, Earthstar Geographics · © OpenStreetMap contributors'), max: 18,
     };
     case 'plan': return { url: (z, x, y) => `https://tile.openstreetmap.org/${z}/${x}/${y}.png`, attribution: '© OpenStreetMap contributors', max: 19 };
     default: return null;
@@ -172,7 +173,7 @@ export async function renderMap(o: PrintOptions): Promise<HTMLCanvasElement> {
     const total = o.spots.reduce((a, s) => a + s.total, 0);
     const pad = 14 * unit; const lh = 22 * unit;
     ctx.font = `600 ${Math.round(13 * unit)}px Inter, Segoe UI, Arial, sans-serif`;
-    const w = Math.max(...items.map((i) => ctx.measureText(i.label).width), ctx.measureText(`${o.spots.length} lieux · ${total} événements`).width) + pad * 2 + 22 * unit;
+    const w = Math.max(...items.map((i) => ctx.measureText(i.label).width), ctx.measureText(trn(o.spots.length, '{0} lieu', '{0} lieux') + ' · ' + trn(total, '{0} événement', '{0} événements')).width) + pad * 2 + 22 * unit;
     const h = pad * 2 + lh * (items.length + 1);
     const lx = 20 * unit; const ly = H - h - 20 * unit;
     ctx.fillStyle = 'rgba(255,255,255,.92)';
@@ -184,10 +185,10 @@ export async function renderMap(o: PrintOptions): Promise<HTMLCanvasElement> {
       ctx.fillStyle = '#1d211f'; ctx.fillText(it.label, lx + pad + 22 * unit, y);
     });
     ctx.fillStyle = '#646b67'; ctx.font = `${Math.round(12 * unit)}px Inter, Segoe UI, Arial, sans-serif`;
-    ctx.fillText(`${o.spots.length} lieux · ${total} événements`, lx + pad, ly + pad + lh * items.length + lh / 2);
+    ctx.fillText(trn(o.spots.length, '{0} lieu', '{0} lieux') + ' · ' + trn(total, '{0} événement', '{0} événements'), lx + pad, ly + pad + lh * items.length + lh / 2);
   }
   // attribution (required by the tile providers)
-  const attr = (src?.attribution ? src.attribution + ' · ' : '') + `Rootlet · ${new Date().toLocaleDateString('fr')}`;
+  const attr = (src?.attribution ? src.attribution + ' · ' : '') + tr('Rootlet · {0}', fmtDay(Date.now()));
   ctx.font = `${Math.round(11 * unit)}px Inter, Segoe UI, Arial, sans-serif`;
   const aw = ctx.measureText(attr).width + 14 * unit;
   ctx.fillStyle = 'rgba(255,255,255,.85)';
