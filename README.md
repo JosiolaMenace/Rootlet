@@ -1,185 +1,185 @@
 <div align="center">
 
-<img src="assets/icon-512.png" width="96" alt="Logo Rootlet">
+<img src="assets/icon-512.png" width="96" alt="Rootlet logo">
 
-# Rootlet · logiciel de généalogie gratuit et hors ligne
+**English** · [Français](README.fr.md)
 
-**L'arbre généalogique de MyHeritage, mais gratuit, sans compte et sans limite de 250 personnes.**
-Plus clair qu'Ahnenblatt, plus simple qu'Ancestris ou Gramps. Disponible pour Windows, macOS et Linux.
+# Rootlet · free, offline family tree software
 
-[**⬇ Télécharger Rootlet**](../../releases/latest) · [Fonctionnalités](#fonctionnalités) · [Comparatif](#rootlet-face-aux-autres-logiciels-de-généalogie) · [Carte](#carte-de-la-famille) · [Impression](#impression-darbres-généalogiques) · [Soutenir](#soutenir-rootlet) · [English](#english)
+**MyHeritage's family tree, but free, with no account and no 250-person limit.**
+Clearer than Ahnenblatt, simpler than Ancestris or Gramps. Available for Windows, macOS and Linux.
 
-[![Soutenir Rootlet sur Ko-fi](https://img.shields.io/badge/Ko--fi-Offrir%20un%20caf%C3%A9-FF5E5B?logo=kofi&logoColor=white)](https://ko-fi.com/josiolamenace)
+[**⬇ Download Rootlet**](../../releases/latest) · [Features](#features) · [Comparison](#rootlet-vs-other-genealogy-software) · [Map](#family-map) · [Printing](#printable-family-tree-charts) · [Support](#support-rootlet) · [Français](README.fr.md)
 
-![Arbre généalogique interactif Rootlet : vue famille sur plusieurs générations](docs/vue-famille.png)
+[![Support Rootlet on Ko-fi](https://img.shields.io/badge/Ko--fi-Buy%20me%20a%20coffee-FF5E5B?logo=kofi&logoColor=white)](https://ko-fi.com/josiolamenace)
+
+![Rootlet interactive family tree: family view across several generations](docs/vue-famille.png)
 
 </div>
 
-Rootlet est un **logiciel d'arbre généalogique gratuit** qui s'installe sur votre ordinateur, comme un vrai logiciel. Vous construisez votre généalogie avec un **arbre interactif** inspiré de « Mon arbre » de MyHeritage. Vous **importez votre fichier GEDCOM** depuis MyHeritage, Geneanet, Ancestry, Heredis, Ahnenblatt, Ancestris ou Gramps. Vous **imprimez des arbres modernes** sur autant de générations que vous voulez. Tout reste **sur votre ordinateur** : pas d'abonnement, pas de compte, pas de publicité, et aucune donnée envoyée sur Internet.
+Rootlet is **free genealogy software** that you install on your computer, like any real desktop program. You build your family history in an **interactive family tree** inspired by MyHeritage's "My tree". You **import your GEDCOM file** from MyHeritage, Geneanet, Ancestry, Heredis, Ahnenblatt, Ancestris or Gramps. You **print modern family tree charts** over as many generations as you like. Everything stays **on your computer**: no subscription, no account, no ads, and no data sent over the Internet.
 
-## Télécharger et installer
+> The interface is currently in French. Dates, places and names can be entered in any language.
 
-| Système | Fichier à télécharger | Installation |
+## Download and install
+
+| System | File to download | Installation |
 |---|---|---|
-| **Windows 10 / 11** | `Rootlet_x.y.z_x64-setup.exe` | Double-cliquez sur l'installeur, sans droits administrateur. Un fichier `.msi` est aussi proposé. |
-| **macOS 10.15 et plus** (Intel et Apple Silicon) | `Rootlet_x.y.z_universal.dmg` | Ouvrez le `.dmg` et glissez Rootlet dans Applications. |
-| **Linux** | `.AppImage`, `.deb` ou `.rpm` | `.deb` pour Ubuntu et Debian, `.rpm` pour Fedora, ou l'AppImage à lancer directement. |
-| **Sans installation** | `Rootlet.html` | Un seul fichier à ouvrir dans le navigateur, pratique sur un ordinateur où l'on ne peut rien installer. |
+| **Windows 10 / 11** | `Rootlet_x.y.z_x64-setup.exe` | Double-click the installer, no administrator rights needed. A `.msi` file is also available. |
+| **macOS 10.15 and later** (Intel and Apple Silicon) | `Rootlet_x.y.z_universal.dmg` | Open the `.dmg` and drag Rootlet into Applications. |
+| **Linux** | `.AppImage`, `.deb` or `.rpm` | `.deb` for Ubuntu and Debian, `.rpm` for Fedora, or run the AppImage directly. |
+| **No installation** | `Rootlet.html` | A single file to open in your browser, handy on a computer where you can't install anything. |
 
-👉 Tous les fichiers sont sur la page **[Dernière version](../../releases/latest)**.
+👉 All files are on the **[Latest release](../../releases/latest)** page.
 
-> Les installeurs ne sont pas encore signés numériquement. Windows peut afficher « Windows a protégé votre ordinateur » : cliquez sur **Informations complémentaires**, puis **Exécuter quand même**. Sur macOS, faites un **clic droit sur Rootlet → Ouvrir** la première fois, ou allez dans Réglages → Confidentialité et sécurité → **Ouvrir quand même**.
+> The installers are not digitally signed yet. Windows may show "Windows protected your PC": click **More info**, then **Run anyway**. On macOS, **right-click Rootlet → Open** the first time, or go to System Settings → Privacy & Security → **Open Anyway**.
 
-## Vos arbres sont des fichiers, sur votre ordinateur
+## Your trees are files, on your computer
 
-- Chaque arbre est **enregistré automatiquement** dans `Documents/Rootlet/Arbres`, sous la forme d'un fichier `.rootlet` qui contient aussi les photos.
-- Vous pouvez **copier ces fichiers** sur une clé USB, un disque externe, OneDrive, Dropbox ou Google Drive. En double-cliquant sur un fichier `.rootlet` ou `.ged`, il s'ouvre dans Rootlet.
-- Un arbre supprimé n'est pas effacé : il est déplacé dans `Documents/Rootlet/Corbeille`.
-- Rootlet ouvre aussi les fichiers **GEDCOM**, le format standard de la généalogie, et exporte dans ce même format, pour que vous ne soyez jamais prisonnier d'un logiciel.
+- Each tree is **saved automatically** in `Documents/Rootlet/Arbres` as a `.rootlet` file that also contains the photos.
+- You can **copy these files** to a USB stick, an external drive, OneDrive, Dropbox or Google Drive. Double-clicking a `.rootlet` or `.ged` file opens it in Rootlet.
+- A deleted tree is not erased: it is moved to `Documents/Rootlet/Corbeille` (the trash folder).
+- Rootlet also opens **GEDCOM** files, the standard genealogy format, and exports to it too, so you are never locked into one program.
 
-## Fonctionnalités
+## Features
 
-### Arbre généalogique interactif
-- **Vue famille** : ancêtres, frères et sœurs, oncles et tantes, cousins, conjoints et descendants autour d'une personne, avec **autant de générations que vous voulez** (de 1 à 20, ou toutes).
-- **Vue ascendance** (arbre de pedigree horizontal) sur **30 générations ou plus**.
-- **Vue descendance** de n'importe quel ancêtre.
-- **Vue éventail** de 2 à 12 générations, en demi-cercle ou en cercle complet, colorée par branche.
-- **Liste** de toutes les personnes, avec tri, filtres et recherche instantanée.
-- Navigation fluide (déplacement, zoom, animations), **thème sombre**, raccourcis clavier, et **rapide même sur 20 000 personnes**.
+### Interactive family tree
+- **Family view**: ancestors, siblings, aunts and uncles, cousins, spouses and descendants around one person, with **as many generations as you want** (1 to 20, or all of them).
+- **Pedigree view** (horizontal ancestor chart) over **30 generations or more**.
+- **Descendant view** from any ancestor.
+- **Fan chart** from 2 to 12 generations, as a half or full circle, colored by branch.
+- **List** of everyone in the tree, with sorting, filters and instant search.
+- Smooth navigation (pan, zoom, animations), **dark mode**, keyboard shortcuts, and **fast even with 20,000 people**.
 
-### Fiches individuelles et saisie rapide
-- Des boutons **« + »** sur chaque fiche pour ajouter le père, la mère, un frère, une sœur, un conjoint, un fils ou une fille.
-- **Plus de 40 types d'événements** : naissance, baptême, mariage, décès, inhumation, profession, domicile, recensement, service militaire, etc.
-- **Dates approximatives** (vers, avant, après, entre… et…) et lieux avec autocomplétion.
-- Photos, biographie, notes de recherche et sources (actes, registres, archives).
-- Adoptions, familles recomposées, demi-frères et demi-sœurs, divorces et remariages.
-- **Annuler / rétablir** sans limite.
+### Person profiles and quick entry
+- **"+" buttons** on every card to add a father, mother, brother, sister, spouse, son or daughter.
+- **More than 40 event types**: birth, baptism, marriage, death, burial, occupation, residence, census, military service and more.
+- **Approximate dates** (about, before, after, between… and…) and places with autocomplete.
+- Photos, biography, research notes and sources (records, registers, archives).
+- Adoptions, blended families, half-siblings, divorces and remarriages.
+- Unlimited **undo / redo**.
 
-### Outils pour le généalogiste
-- **Vérificateur de cohérence** : naissance après le décès, parent trop jeune, personne qui serait son propre ancêtre… (21 contrôles).
-- **Faits manquants** dans la lignée directe, **détection et fusion de doublons**.
-- **Calcul du lien de parenté** : cousin issu de germain, grand-oncle, beau-frère, etc.
-- **Statistiques** : patronymes et lieux les plus fréquents, naissances par décennie, âge moyen.
+### Tools for genealogists
+- **Consistency checker**: birth after death, parent too young, a person who would be their own ancestor… (21 checks).
+- **Missing facts** in the direct line, **duplicate detection and merging**.
+- **Relationship calculator**: second cousin, great-uncle, brother-in-law and so on.
+- **Statistics**: most common surnames and places, births per decade, average age.
 
-## Carte de la famille
+## Family map
 
-La vue **Carte** montre où votre famille a vécu, sur un fond **OpenStreetMap**, comme le FamilyMap de MyHeritage, avec plus de filtres :
+The **Map** view shows where your family lived on an **OpenStreetMap** background, like MyHeritage's FamilyMap, with more filters:
 
-- **Événements** : naissances, mariages, décès, ou autres faits (domicile, métier…), et une période de dates.
-- **Personnes affichées** : lignée directe (la personne et ses ancêtres seulement, sans frères, sœurs, oncles ni tantes), lignée directe et descendants (avec enfants et petits-enfants), famille élargie ou tout l'arbre, sur le nombre de générations choisi.
-- **Épingles** regroupées avec le nombre d'événements, **carte de chaleur**, ou les deux.
-- **Migrations** : une courbe relie le lieu de naissance de chaque parent à celui de son enfant.
-- Fond **épuré**, **plan** ou **satellite**, et liste des lieux par pays. Un clic sur un lieu affiche les personnes qui y sont nées, mariées ou décédées.
-- Les lieux sont **localisés automatiquement** (OpenStreetMap Nominatim) puis enregistrés dans l'arbre. Un lieu mal placé se corrige en le recherchant ou en cliquant sur la carte. Les coordonnées sont importées et exportées en GEDCOM (`MAP` / `LATI` / `LONG`).
-- **Carte à imprimer** en A4 ou A3, au style épuré ou satellite, en PDF ou en PNG haute définition, avec titre et légende.
+- **Events**: births, marriages, deaths, or other facts (residence, occupation…), plus a date range.
+- **People shown**: direct line only (the person and their ancestors, without siblings, aunts or uncles), direct line and descendants (with children and grandchildren), extended family or the whole tree, over the number of generations you choose.
+- Clustered **pins** with the number of events, a **heatmap**, or both.
+- **Migrations**: a curve links each parent's birthplace to their child's.
+- **Clean**, **street** or **satellite** background, and a list of places by country. Clicking a place shows who was born, married or died there.
+- Places are **located automatically** (OpenStreetMap Nominatim) and saved in the tree. A misplaced location is fixed by searching for it or clicking on the map. Coordinates are imported and exported in GEDCOM (`MAP` / `LATI` / `LONG`).
+- **Printable map** in A4 or A3, in clean or satellite style, as PDF or high-resolution PNG, with a title and legend.
 
-Le fond de carte et la localisation des lieux demandent une connexion Internet. Tout le reste de Rootlet fonctionne hors ligne.
+The map background and place lookup need an Internet connection. Everything else in Rootlet works offline.
 
-![Carte des lieux de la famille à imprimer, style épuré](docs/carte-familiale.jpg)
+![Printable map of family places, clean style](docs/carte-familiale.jpg)
 
-## Impression d'arbres généalogiques
+## Printable family tree charts
 
-Rootlet génère des **arbres à imprimer au style moderne et épuré**, prêts pour un poster, un livret de famille ou une réunion de cousins. Vous pouvez les exporter en **PDF, en PNG haute définition ou en SVG** (vectoriel, pour l'imprimeur).
+Rootlet creates **printable family trees in a modern, clean style**, ready for a poster, a family book or a cousins' reunion. Export them as **PDF, high-resolution PNG or SVG** (vector, for the print shop).
 
-| Modèle | Usage |
+| Chart | Use |
 |---|---|
-| **Arbre ascendant** (vertical ou horizontal) | Tous les ancêtres d'une personne, sur jusqu'à 20 générations |
-| **Arbre descendant** (vertical ou horizontal) | La descendance d'un ancêtre, avec les conjoints |
-| **Arbre sablier** | Les ancêtres au-dessus et les descendants en dessous |
-| **Graphique solaire** | Les descendants disposés en anneaux, idéal pour les grandes familles |
-| **Arbre circulaire** | Une roue d'ascendance sur 360°, jusqu'à 10 générations |
+| **Ancestor chart** (vertical or horizontal) | All of a person's ancestors, up to 20 generations |
+| **Descendant chart** (vertical or horizontal) | An ancestor's descendants, with spouses |
+| **Hourglass chart** | Ancestors above, descendants below |
+| **Sunburst chart** | Descendants arranged in rings, ideal for large families |
+| **Circular chart** | A 360° ancestor wheel, up to 10 generations |
 
-Pour chaque arbre, vous choisissez le titre, le nombre de générations, les informations affichées (années, dates, lieux) et la palette de couleurs.
+For each chart, you choose the title, the number of generations, the details shown (years, dates, places) and the color palette.
 
-| Éventail interactif | Arbre circulaire imprimable | Thème sombre |
+| Interactive fan chart | Printable circular chart | Dark mode |
 |---|---|---|
-| ![Vue éventail de l'arbre généalogique](docs/vue-eventail.png) | ![Arbre généalogique circulaire à imprimer](docs/graphique-circulaire.png) | ![Thème sombre de Rootlet](docs/theme-sombre.png) |
+| ![Family tree fan chart view](docs/vue-eventail.png) | ![Printable circular family tree](docs/graphique-circulaire.png) | ![Rootlet in dark mode](docs/theme-sombre.png) |
 
-## Rootlet face aux autres logiciels de généalogie
+## Rootlet vs other genealogy software
 
-| | **Rootlet** | MyHeritage (forfait gratuit) | Ahnenblatt | Ancestris | Gramps |
+| | **Rootlet** | MyHeritage (free plan) | Ahnenblatt | Ancestris | Gramps |
 |---|---|---|---|---|---|
-| Prix | **Gratuit** | Gratuit jusqu'à 250 personnes | Payant (version de démonstration gratuite) | Gratuit | Gratuit |
-| Nombre de personnes | **Illimité** | 250 | Illimité | Illimité | Illimité |
-| Compte en ligne | **Aucun** | Obligatoire | Aucun | Aucun | Aucun |
-| Où sont vos données | **Sur votre ordinateur** | En ligne | Sur votre ordinateur | Sur votre ordinateur | Sur votre ordinateur |
-| Windows / macOS / Linux | **Oui / Oui / Oui** | Dans le navigateur | Windows uniquement | Oui, avec Java | Oui |
-| Prise en main | **Arbre interactif moderne, boutons « + »** | Moderne | Interface classique | Complet mais technique | Complet mais technique |
-| Arbres à imprimer | **5 modèles modernes, PDF / PNG / SVG** | Oui | Oui | Oui | Oui |
-| Carte des lieux | **Épingles, chaleur, migrations, carte à imprimer** | Oui (FamilyMap) | Non | Oui | Oui |
-| GEDCOM | **Import et export** | Import et export | Import et export | Format natif | Import et export |
+| Price | **Free** | Free up to 250 people | Paid (free demo version) | Free | Free |
+| Number of people | **Unlimited** | 250 | Unlimited | Unlimited | Unlimited |
+| Online account | **None** | Required | None | None | None |
+| Where your data lives | **On your computer** | Online | On your computer | On your computer | On your computer |
+| Windows / macOS / Linux | **Yes / Yes / Yes** | In the browser | Windows only | Yes, with Java | Yes |
+| Ease of use | **Modern interactive tree, "+" buttons** | Modern | Classic interface | Complete but technical | Complete but technical |
+| Printable charts | **5 modern layouts, PDF / PNG / SVG** | Yes | Yes | Yes | Yes |
+| Map of places | **Pins, heatmap, migrations, printable map** | Yes (FamilyMap) | No | Yes | Yes |
+| GEDCOM | **Import and export** | Import and export | Import and export | Native format | Import and export |
 
-En résumé :
+In short:
 
-- **Vous venez de MyHeritage ?** Rootlet reprend l'ergonomie de « Mon arbre » (vue famille, boutons « + », fiche latérale), sans abonnement ni limite de taille. Le forfait gratuit de MyHeritage s'arrête à 250 personnes, et au-delà on ne peut plus en ajouter. Exportez votre GEDCOM depuis MyHeritage, puis importez-le dans Rootlet.
-- **Vous utilisez Ahnenblatt ?** Rootlet propose une interface plus claire et plus visuelle, et fonctionne aussi sur Mac et Linux.
-- **Vous trouvez Ancestris ou Gramps trop complexes ?** Rootlet se concentre sur l'essentiel, avec une saisie rapide et un arbre lisible, sans Java à installer.
+- **Coming from MyHeritage?** Rootlet keeps the feel of "My tree" (family view, "+" buttons, side panel), with no subscription and no size limit. MyHeritage's free plan stops at 250 people, and beyond that you can't add anyone. Export your GEDCOM from MyHeritage, then import it into Rootlet.
+- **Using Ahnenblatt?** Rootlet offers a clearer, more visual interface, and also runs on Mac and Linux.
+- **Find Ancestris or Gramps too complex?** Rootlet focuses on the essentials, with quick entry and a readable tree, and no Java to install.
 
-Les découvertes automatiques dans les archives et les correspondances ADN de MyHeritage ne sont pas proposées, car elles dépendent de leurs bases de données en ligne.
+MyHeritage's automatic record matches and DNA matches are not included, since they rely on MyHeritage's online databases.
 
-## Raccourcis clavier
+## Keyboard shortcuts
 
-| Touche | Action |
+| Key | Action |
 |---|---|
-| `Ctrl` + `K` ou `/` | Rechercher une personne |
-| `1` à `6` | Vue famille, ascendance, descendance, éventail, liste, carte |
-| Flèches | Passer d'une personne à l'autre |
-| `Entrée` | Centrer l'arbre sur la personne sélectionnée |
-| `E` | Modifier la personne sélectionnée |
-| `+` / `-` / `0` / `H` | Zoomer, dézoomer, tout afficher, revenir au centre |
-| `Ctrl` + `Z` / `Ctrl` + `Y` | Annuler / rétablir |
+| `Ctrl` + `K` or `/` | Search for a person |
+| `1` to `6` | Family, pedigree, descendant, fan, list and map views |
+| Arrow keys | Move from one person to the next |
+| `Enter` | Center the tree on the selected person |
+| `E` | Edit the selected person |
+| `+` / `-` / `0` / `H` | Zoom in, zoom out, fit all, back to center |
+| `Ctrl` + `Z` / `Ctrl` + `Y` | Undo / redo |
 
-## Questions fréquentes
+## FAQ
 
-**Rootlet est-il vraiment gratuit ?** Oui. Il n'y a ni version payante, ni abonnement, ni publicité, ni limite de personnes.
+**Is Rootlet really free?** Yes. There is no paid version, no subscription, no ads and no limit on the number of people.
 
-**Comment transférer mon arbre MyHeritage vers Rootlet ?** Sur MyHeritage, exportez votre arbre au format GEDCOM (menu Arbre → Gérer les arbres, puis l'export GEDCOM). Dans Rootlet, cliquez sur « Importer un GEDCOM ». Personnes, familles, événements, lieux et notes sont repris.
+**How do I move my MyHeritage tree to Rootlet?** On MyHeritage, export your tree as GEDCOM (Family tree menu → Manage trees, then export to GEDCOM). In Rootlet, click "Importer un GEDCOM" (Import a GEDCOM). People, families, events, places and notes are carried over.
 
-**Mes données sont-elles envoyées sur Internet ?** Non. Rootlet fonctionne entièrement hors ligne et n'a aucun serveur.
+**Is my data sent over the Internet?** No. Rootlet works entirely offline and has no server.
 
-**Comment sauvegarder mon arbre ?** Il est enregistré automatiquement dans `Documents/Rootlet/Arbres`. Copiez ce dossier où vous voulez (clé USB, cloud). Le menu ☰ → Exporter / sauvegarder permet aussi d'enregistrer une copie ou un GEDCOM.
-
----
-
-## Soutenir Rootlet
-
-Rootlet est gratuit et open source, et le restera : pas de version payante, pas de compte, pas de publicité, pas de limite de personnes. Il est développé sur du temps libre, pour tous ceux qui veulent garder leur histoire familiale chez eux.
-
-Si Rootlet vous aide dans vos recherches, vous pouvez offrir un café sur **[Ko-fi](https://ko-fi.com/josiolamenace)** ☕
-
-Pas d'humeur à donner ? Une ⭐ sur cette page, un signalement de bug ou un mot à un autre généalogiste aident tout autant.
-
-[![Soutenir Rootlet sur Ko-fi](https://img.shields.io/badge/Ko--fi-Offrir%20un%20caf%C3%A9-FF5E5B?logo=kofi&logoColor=white)](https://ko-fi.com/josiolamenace)
-
-## English
-
-**Rootlet is a free, offline family tree software for Windows, macOS and Linux**: a free alternative to MyHeritage's family tree without the 250-person limit, with a cleaner interface than Ahnenblatt and a simpler one than Ancestris or Gramps. It includes an interactive family tree view (unlimited generations), pedigree, descendant and fan charts, person profiles with 40+ event types, GEDCOM import/export, a consistency checker, duplicate merging, a relationship calculator, an OpenStreetMap family map (pins, heatmap, migrations, filters by event type and direct line, printable in clean or satellite style), and modern printable charts (ancestor, descendant, hourglass, sunburst and circular wheel) exported as PDF, PNG or SVG. Your trees are saved as plain `.rootlet` files in `Documents/Rootlet`, never uploaded anywhere. The interface is currently in French. [Download the latest release](../../releases/latest). Rootlet is free and will stay free; if it helps your research, you can [buy me a coffee on Ko-fi](https://ko-fi.com/josiolamenace).
+**How do I back up my tree?** It is saved automatically in `Documents/Rootlet/Arbres`. Copy that folder wherever you like (USB stick, cloud). The ☰ menu → "Exporter / sauvegarder" (Export / back up) also saves a copy or a GEDCOM file.
 
 ---
 
-## Développement
+## Support Rootlet
 
-Cette partie ne concerne que les personnes qui modifient le code.
+Rootlet is free and open source, and it will stay that way: no paid version, no account, no ads, no limit on the number of people. It is built in spare time, for everyone who wants to keep their family history at home.
+
+If Rootlet helps your research, you can buy me a coffee on **[Ko-fi](https://ko-fi.com/josiolamenace)** ☕
+
+Not in a tipping mood? A ⭐ on this page, a bug report, or a word to a fellow genealogist helps just as much.
+
+[![Support Rootlet on Ko-fi](https://img.shields.io/badge/Ko--fi-Buy%20me%20a%20coffee-FF5E5B?logo=kofi&logoColor=white)](https://ko-fi.com/josiolamenace)
+
+---
+
+## Development
+
+This section is only for people working on the code.
 
 ```bash
 npm install
-npm test               # tests (modèle, GEDCOM, mises en page, graphiques)
-npm run build          # dist/Rootlet.html (fichier unique) et dist/web (version installable)
-npm run desktop        # application de bureau en mode développement (Rust requis)
-npm run desktop:build  # installeur pour le système courant
+npm test               # tests (model, GEDCOM, layouts, charts)
+npm run build          # dist/Rootlet.html (single file) and dist/web (installable version)
+npm run desktop        # desktop app in development mode (requires Rust)
+npm run desktop:build  # installer for the current system
 ```
 
-L'interface est écrite en TypeScript et [Preact](https://preactjs.com). L'application de bureau utilise [Tauri](https://tauri.app), qui s'appuie sur le moteur web du système : l'installeur ne pèse que quelques Mo.
+The interface is written in TypeScript and [Preact](https://preactjs.com). The desktop app uses [Tauri](https://tauri.app), which relies on the system's web engine, so the installer is only a few MB.
 
-- `src/model` : données, annulation, stockage, dates, recherche, vérifications
-- `src/gedcom` : lecture et écriture GEDCOM (UTF-8, ANSEL, Windows-1252)
-- `src/views` : mises en page et rendu canvas des arbres
-- `src/charts` : graphiques SVG imprimables
-- `src/ui` : interface
-- `src-tauri` : application de bureau (fenêtre, fichiers dans Documents/Rootlet, association des fichiers .ged et .rootlet)
+- `src/model`: data, undo, storage, dates, search, checks
+- `src/gedcom`: GEDCOM reading and writing (UTF-8, ANSEL, Windows-1252)
+- `src/views`: tree layouts and canvas rendering
+- `src/charts`: printable SVG charts
+- `src/ui`: interface
+- `src-tauri`: desktop app (window, files in Documents/Rootlet, .ged and .rootlet file associations)
 
-### Publier une nouvelle version
+### Releasing a new version
 
-Augmentez le champ `version` de `package.json` (par exemple `1.2.0`), puis envoyez le code sur `main`. GitHub Actions crée alors la release avec les installeurs Windows, macOS et Linux et `Rootlet.html`, et utilise `RELEASE_NOTES.md` comme description.
+Bump the `version` field in `package.json` (for example `1.3.0`), then push to `main`. GitHub Actions creates the release with the Windows, macOS and Linux installers and `Rootlet.html`, using `RELEASE_NOTES.md` as the description.
 
-Licence MIT.
+MIT License.
