@@ -1,4 +1,5 @@
 // Synthetic family generator (demo tree & performance tests).
+import { fingerprint, humanVerification } from './verify';
 import type { TreeData } from './types';
 import { TreeStore, emptyTree } from './store';
 import { addChild, addParent, addPerson, addSpouse, type PersonInput } from './ops';
@@ -78,6 +79,19 @@ export function generateTree(target = 500, seed = 42, name = 'Famille Exemple'):
       all.push({ id: k.id, by, sex });
     }
   });
+  // A few sourced births, some checked by an AI agent or validated by hand (shows the verification marks).
+  for (const p of store.data.persons.values()) {
+    const b = p.events.find((e) => e.type === 'BIRT');
+    if (!b || !b.date || !b.place) continue;
+    const isRoot = p.id === root.id;
+    if (!isRoot && r() > 0.3) continue;
+    const year = b.date.match(/\d{4}/)?.[0] ?? '';
+    const city = b.place.split(',')[0];
+    b.cites = [{ text: `Registre des naissances, ${city}, ${year}`, quay: 3 }];
+    const x = isRoot ? 0 : r();
+    if (x < 0.45) b.verif = { by: 'ai', agent: 'Claude', date: '13 DEC 2026', method: 'Read the scanned birth register', hash: fingerprint(b) };
+    else if (x < 0.7) b.verif = humanVerification(b);
+  }
   store.data.meta.count = store.data.persons.size;
   return store.data;
 }

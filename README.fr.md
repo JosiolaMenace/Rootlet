@@ -72,6 +72,13 @@ Rootlet s'ouvre dans la langue de votre ordinateur ou de votre téléphone, et e
 - **Calcul du lien de parenté** : cousin issu de germain, grand-oncle, beau-frère, etc.
 - **Statistiques** : patronymes et lieux les plus fréquents, naissances par décennie, âge moyen.
 
+### Sources vérifiées, y compris par les agents IA
+- Chaque fait peut citer ses sources, avec leur qualité (preuve directe, preuve indirecte, douteuse, peu fiable).
+- Un fait vérifié sur sa source reçoit une marque discrète : **validé par vous**, ou **vérifié par IA** quand un agent IA (Claude, ChatGPT, Gemini, Grok…) l'a contrôlé. Les faits vérifiés par IA se valident d'un clic dans Outils → Sources vérifiées.
+- La marque voyage dans les fichiers GEDCOM. Chaque GEDCOM exporté par Rootlet décrit la convention dans son en-tête : un agent IA à qui vous donnez le fichier sait comment marquer les faits qu'il vérifie, et Rootlet les affiche comme vérifiés au retour.
+- Garde-fous : une marque sans source citée est ignorée, et un fait modifié après sa vérification repasse « à revérifier ».
+- La convention est ouverte et documentée : [convention de vérification GEDCOM](https://rootlet-dev.github.io/Rootlet/spec/verified/) (en anglais).
+
 ## Carte de la famille
 
 La vue **Carte** montre où votre famille a vécu, sur un fond **OpenStreetMap**, comme le FamilyMap de MyHeritage, avec plus de filtres :

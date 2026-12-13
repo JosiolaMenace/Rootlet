@@ -1,5 +1,6 @@
 // High-level mutations on the tree. All functions run inside a store transaction.
-import type { Family, GEvent, Person, RelType, Sex } from './types';
+import { citesOf } from './verify';
+import type { Family, GEvent, Person, RelType, Sex, Verification } from './types';
 import { newId, type Tx } from './store';
 import { spouseIn } from './relations';
 import { tr } from '../i18n';
@@ -272,5 +273,16 @@ export function upsertEvent(p: Person, type: string, patch: Partial<GEvent>) {
     p.events.push(e);
   }
   Object.assign(e, patch);
-  if (!e.date && !e.place && !e.value && !e.cause && !e.note && !e.sources?.length) p.events = p.events.filter((x) => x !== e);
+  if (!e.date && !e.place && !e.value && !e.cause && !e.note && !citesOf(e).length) p.events = p.events.filter((x) => x !== e);
+}
+
+/** Sets (or removes) the verification mark of an event of a person or a family. */
+export function setVerification(tx: Tx, owner: { person?: string; family?: string }, eventId: string, v: Verification | undefined) {
+  const apply = (events: GEvent[]) => {
+    const e = events.find((x) => x.id === eventId);
+    if (!e) return;
+    if (v) e.verif = v; else delete e.verif;
+  };
+  if (owner.person) tx.editPerson(owner.person, (p) => apply(p.events));
+  else if (owner.family) tx.editFamily(owner.family, (f) => apply(f.events));
 }

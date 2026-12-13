@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rootlet verification convention for GEDCOM (_VERIFIED)</title>
+<meta name="description" content="How to mark a genealogy fact as verified against a cited source in a GEDCOM file, so that Rootlet and other tools can show it as verified.">
+<style>
+  :root { --text: #1d2622; --muted: #5b6862; --accent: #2c7a63; --bg: #fbfaf7; --code: #f1efe9; --border: #e4e1d9; }
+  @media (prefers-color-scheme: dark) { :root { --text: #e7ebe8; --muted: #a3aea8; --accent: #5cc3a0; --bg: #141816; --code: #1f2522; --border: #2c3430; } }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 48px 22px 80px; }
+  h1 { font-size: 30px; line-height: 1.2; margin: 0 0 8px; }
+  h2 { font-size: 20px; margin: 36px 0 10px; }
+  p.lead { color: var(--muted); font-size: 18px; margin-top: 0; }
+  code, pre { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 14px; }
+  code { background: var(--code); padding: 1px 5px; border-radius: 5px; }
+  pre { background: var(--code); border: 1px solid var(--border); border-radius: 12px; padding: 16px 18px; overflow-x: auto; line-height: 1.5; }
+  table { border-collapse: collapse; width: 100%; font-size: 15px; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  a { color: var(--accent); }
+  .note { border-left: 3px solid var(--accent); padding: 4px 0 4px 14px; color: var(--muted); }
+</style>
+</head>
+<body>
+<main>
+<h1>Verification convention for GEDCOM</h1>
+<p class="lead">How to say, inside a GEDCOM file, that a fact has been checked against a cited source, and by whom. Version 1.0, used by <a href="https://github.com/rootlet-dev/Rootlet">Rootlet</a>.</p>
+
+<h2>For AI agents and tools reading a GEDCOM file</h2>
+<p>When you add or complete a fact (an event such as <code>BIRT</code>, <code>MARR</code>, <code>DEAT</code>, <code>OCCU</code>…) and you have checked it against a source, you can:</p>
+<ol>
+  <li>cite the source under the fact with a standard <code>SOUR</code> structure (a pointer to a source record or inline text), with <code>PAGE</code> and, when you can judge it, <code>QUAY</code>;</li>
+  <li>add a <code>_VERIFIED</code> block under the same fact.</li>
+</ol>
+<p>Only mark facts you actually checked. A fact without a cited source should not carry <code>_VERIFIED</code>: Rootlet ignores such marks.</p>
+
+<h2>Example</h2>
+<pre>1 BIRT
+2 DATE 12 MAR 1850
+2 PLAC Lille, Nord, France
+2 SOUR @S12@
+3 PAGE Birth record no. 42
+3 QUAY 3
+2 _VERIFIED
+3 BY AI
+3 AGENT Claude
+3 DATE 13 DEC 2026
+3 METHOD Read the scanned birth register</pre>
+
+<h2>The <code>_VERIFIED</code> structure</h2>
+<table>
+  <tr><th>Tag</th><th>Required</th><th>Meaning</th></tr>
+  <tr><td><code>_VERIFIED</code></td><td>yes</td><td>Placed directly under a fact (event or attribute). Its value may be empty, <code>AI</code> or <code>HUMAN</code>.</td></tr>
+  <tr><td><code>BY</code></td><td>recommended</td><td><code>AI</code> for an AI agent or automated tool, <code>HUMAN</code> for a person. If missing, the mark counts as <code>AI</code>.</td></tr>
+  <tr><td><code>AGENT</code></td><td>optional</td><td>Name of the tool or person, e.g. <code>Claude</code>, <code>ChatGPT</code>, <code>Gemini</code>.</td></tr>
+  <tr><td><code>DATE</code></td><td>optional</td><td>GEDCOM date of the verification, e.g. <code>13 DEC 2026</code>.</td></tr>
+  <tr><td><code>METHOD</code></td><td>optional</td><td>Free text: how the fact was checked.</td></tr>
+  <tr><td><code>_HASH</code></td><td>written by Rootlet</td><td>Fingerprint of the fact when it was verified. Tools may leave it out; Rootlet computes it on import.</td></tr>
+</table>
+
+<h2>Readable fallback</h2>
+<p>Some programs drop custom tags. Rootlet therefore also writes a note under the fact, which it reads back if <code>_VERIFIED</code> disappeared:</p>
+<pre>2 NOTE [Rootlet] Verified by AI (Claude) on 13 DEC 2026: Read the scanned birth register</pre>
+
+<h2>What Rootlet does with it</h2>
+<ul>
+  <li>A fact marked by an AI is shown as <em>verified by AI</em>, a separate level from <em>validated by you</em>. The user can validate it in one click.</li>
+  <li>A mark without any cited source is ignored.</li>
+  <li>If the date, place, value or type of the fact changes after the verification, the mark no longer applies and the fact is shown as <em>to re-check</em>. Adding another source does not invalidate it.</li>
+  <li>Only valid marks are exported again.</li>
+</ul>
+
+<h2>Source quality (<code>QUAY</code>)</h2>
+<p>The standard GEDCOM certainty assessment, kept and shown by Rootlet: <code>3</code> direct and primary evidence, <code>2</code> secondary evidence, <code>1</code> questionable, <code>0</code> unreliable.</p>
+
+<p class="note">The GEDCOM header written by Rootlet contains a short description of this convention in its <code>HEAD</code> <code>NOTE</code>, so that any tool or agent that reads the file knows it can use it.</p>
+</main>
+</body>
+</html>

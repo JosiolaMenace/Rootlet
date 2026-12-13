@@ -1,5 +1,6 @@
 // GEDCOM -> Rootlet tree conversion.
-import type { Family, GEvent, GedNode, Person, PlaceGeo, RelType, TreeData } from '../model/types';
+import type { Citation, Family, GEvent, GedNode, Person, PlaceGeo, RelType, TreeData, Verification } from '../model/types';
+import { fingerprint, parseBy, parseVerifNote, NOTE_PREFIX } from '../model/verify';
 import { emptyTree, newId } from '../model/store';
 import { normalizeDate, yearNum } from '../model/dates';
 import { FAMILY_EVENT_TAGS, PERSON_EVENT_TAGS } from '../model/events';
@@ -16,7 +17,7 @@ export interface ImportReport {
 const xid = (x?: string) => (x ? x.replace(/@/g, '').replace(/[^A-Za-z0-9_-]/g, '_') : '');
 
 const PERSON_KNOWN = new Set(['NAME', 'SEX', 'FAMC', 'FAMS', 'NOTE', 'SOUR', 'EMAIL', '_EMAIL', '_MARNM', 'CHAN', '_UPD']);
-const EVENT_KNOWN = new Set(['DATE', 'PLAC', 'TYPE', 'CAUS', 'NOTE', 'SOUR']);
+const EVENT_KNOWN = new Set(['DATE', 'PLAC', 'TYPE', 'CAUS', 'NOTE', 'SOUR', '_VERIFIED']);
 
 function parseName(n: GedNode) {
   const v = n.value ?? '';
@@ -62,6 +63,21 @@ export function buildTree(recs: GedRecord[], treeName?: string): { tree: TreeDat
     return [base, page, txt].filter(Boolean).join(' — ');
   };
 
+  const readCite = (s: GedNode): Citation | null => {
+    const text = citation(s);
+    if (!text) return null;
+    const c: Citation = { text };
+    const ptr = s.value && /^@.+@$/.test(s.value) ? s.value : undefined;
+    if (ptr) c.src = ptr.slice(1, -1);
+    else if (s.value && s.value !== text) c.raw = s.value;
+    const page = childVal(s, 'PAGE'); if (page) c.page = page;
+    const q = childVal(s, 'QUAY')?.trim();
+    if (q && /^[0-3]$/.test(q)) c.quay = +q as 0 | 1 | 2 | 3;
+    const ex = (s.children ?? []).filter((x) => x.tag !== 'PAGE' && x.tag !== 'QUAY');
+    if (ex.length) c.extra = ex;
+    return c;
+  };
+
   const places: Record<string, PlaceGeo> = {};
   const coord = (v?: string) => {
     if (!v) return undefined;
@@ -88,12 +104,27 @@ export function buildTree(recs: GedRecord[], treeName?: string): { tree: TreeDat
     if (n.value && n.value !== 'Y' && !/^@.+@$/.test(n.value)) e.value = n.value.trim();
     const caus = childVal(n, 'CAUS');
     if (caus) e.cause = caus;
-    const ns = children(n, 'NOTE').map(noteText).filter(Boolean);
+    let verif: Verification | undefined;
+    const vn = child(n, '_VERIFIED');
+    if (vn) {
+      verif = { by: parseBy(childVal(vn, 'BY') ?? vn.value) };
+      const agent = childVal(vn, 'AGENT'); if (agent) verif.agent = agent;
+      const vdate = childVal(vn, 'DATE'); if (vdate) verif.date = vdate;
+      const method = childVal(vn, 'METHOD'); if (method) verif.method = method;
+      const hash = childVal(vn, '_HASH'); if (hash) verif.hash = hash;
+    }
+    const ns = children(n, 'NOTE').map(noteText).filter(Boolean).filter((t) => {
+      if (!t.startsWith(NOTE_PREFIX)) return true;
+      if (!verif) verif = parseVerifNote(t) ?? undefined;
+      return false;
+    });
     if (ns.length) e.note = ns.join('\n');
-    const ss = children(n, 'SOUR').map(citation).filter(Boolean);
-    if (ss.length) e.sources = ss;
+    const cs = children(n, 'SOUR').map(readCite).filter((c): c is Citation => !!c);
+    if (cs.length) e.cites = cs;
     const extra = (n.children ?? []).filter((c) => !EVENT_KNOWN.has(c.tag));
     if (extra.length) e.extra = extra;
+    // A mark written by another tool without fingerprint applies to the fact as it is in the file.
+    if (verif) { verif.hash ??= fingerprint(e); e.verif = verif; }
     return e;
   };
 

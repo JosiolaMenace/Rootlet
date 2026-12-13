@@ -556,3 +556,30 @@ textarea.input { height: auto; min-height: 90px; padding: 9px 11px; resize: vert
 .header[data-fit="2"] .search { width: 170px; }
 .header[data-fit="3"] .search { width: 130px; }
 .header[data-fit="3"] .tree-switch { max-width: 140px; }
+
+/* verification marks */
+.vbadge { display: inline-flex; align-items: center; justify-content: center; width: 16px; height: 16px; border-radius: 50%; margin-left: 6px; vertical-align: -2px; flex: none; }
+.vbadge svg { stroke-width: 3; }
+.vb-human { background: var(--accent); color: #fff; }
+.vb-ai { background: #e7eefb; color: #3f6fc9; }
+.vb-stale { background: #fbf0dc; color: #b7791f; }
+[data-theme="dark"] .vb-ai { background: #22324d; color: #8fb2f0; }
+[data-theme="dark"] .vb-stale { background: #3d3020; color: #e5b35c; }
+.ev-sources { margin-top: 6px; display: flex; flex-direction: column; gap: 6px; }
+.src-row { display: flex; gap: 8px; align-items: center; }
+.src-row .input { flex: 1; min-width: 0; }
+.src-row .select { width: 150px; flex: none; }
+.verif-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.verif-bar .link-btn { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; }
+.verif-state { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--text-2); }
+.verif-state .vbadge { margin-left: 0; }
+.verif-state.vs-stale, .verif-state.vs-unsourced { color: #b7791f; }
+.verif-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+.verif-stats .stat { background: var(--surface-2); border-radius: 12px; padding: 12px 14px; display: flex; flex-direction: column; }
+.verif-stats .stat b { font-size: 22px; }
+.verif-stats .stat span { color: var(--text-2); font-size: 12.5px; }
+.input.sm, .select.sm { padding-top: 6px; padding-bottom: 6px; font-size: 13px; }
+.tools-cards { grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); }
+.tools-cards .tcard { padding: 16px; }
+@media (min-width: 1100px) { .tools-cards { grid-template-columns: repeat(5, 1fr); } }
+@media (max-width: 700px) { .verif-stats { grid-template-columns: repeat(2, 1fr); } }

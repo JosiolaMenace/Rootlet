@@ -13,6 +13,13 @@ Rootlet is a **real desktop program** for Windows, macOS and Linux. Your trees a
 
 > The installers are not digitally signed yet. On **Windows**, if "Windows protected your PC" appears, click **More info → Run anyway**. On **macOS**, **right-click → Open** the first time.
 
+### New in 1.4: verified sources ✓
+- Cite sources on every fact, with their quality (GEDCOM `QUAY`: direct evidence, indirect evidence, questionable, unreliable)
+- A discreet mark shows facts **validated by you** or **verified by AI**, and Tools → Verified sources lists the AI-verified facts to validate in one click
+- The mark travels in GEDCOM (`_VERIFIED` block plus a readable note). Every exported GEDCOM explains the convention in its header, so AI agents (Claude, ChatGPT, Gemini, Grok…) know how to mark the facts they check
+- Safeguards: marks without a cited source are ignored, and a fact changed after its verification goes back to "to re-check"
+- Public description of the convention: https://rootlet-dev.github.io/Rootlet/spec/verified/
+
 ### New in 1.3: Rootlet speaks your language 🇬🇧 🇫🇷 🇪🇸 🇩🇪 🇮🇹 🇵🇹 🇵🇱
 - The whole interface is available in **English, French, Spanish, German, Italian, Portuguese and Polish**
 - Rootlet opens in your device language (English otherwise); switch at any time with the **flag button**, on the welcome screen or in Settings
@@ -32,4 +39,4 @@ Rootlet is a **real desktop program** for Windows, macOS and Linux. Your trees a
 
 ---
 
-**En français :** Rootlet est maintenant disponible en 7 langues (anglais, français, espagnol, allemand, italien, portugais, polonais). Il suit la langue de votre appareil et se change avec le bouton drapeau. Les dates, les liens de parenté et les impressions suivent la langue choisie.
+**En français :** nouveauté de la 1.4, les sources vérifiées : chaque fait peut citer ses sources et porter une marque « validé par vous » ou « vérifié par IA », qui voyage dans les fichiers GEDCOM et que les agents IA savent poser. Depuis la 1.3, Rootlet est disponible en 7 langues (anglais, français, espagnol, allemand, italien, portugais, polonais). Il suit la langue de votre appareil et se change avec le bouton drapeau. Les dates, les liens de parenté et les impressions suivent la langue choisie.

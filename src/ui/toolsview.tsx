@@ -5,6 +5,7 @@ import { CHECKS, findDuplicates, missingFacts, runChecks, type Severity } from '
 import { displayName } from '../model/settings';
 import { Avatar, Empty, Modal, PersonPicker } from './common';
 import { Icon } from './icons';
+import { VerificationTab } from './verify';
 import { birthEvent, lifeSpan, ancestorDepth } from '../model/relations';
 import { formatDate, yearNum, ageBetween } from '../model/dates';
 import { allSurnames } from '../model/search';
@@ -13,7 +14,7 @@ import { kinship } from '../model/kinship';
 import type { Person } from '../model/types';
 import { tr, trn, trj, fmtNum, currentLang } from '../i18n';
 
-type Tab = 'checker' | 'missing' | 'dups' | 'stats';
+type Tab = 'checker' | 'missing' | 'verif' | 'dups' | 'stats';
 
 export function ToolsView() {
   const [tab, setTab] = useState<Tab>('checker');
@@ -24,10 +25,11 @@ export function ToolsView() {
       <div class="page-inner">
         <h1>{tr('Outils de l\'arbre')}</h1>
         <p class="sub">{tr('Vérifiez la cohérence de vos données, complétez les informations manquantes et repérez les doublons. Tout est calculé sur votre appareil.')}</p>
-        <div class="cards" style={{ marginBottom: 20 }}>
+        <div class="cards tools-cards" style={{ marginBottom: 20 }}>
           {([
             ['checker', 'alert', tr('Vérificateur de cohérence'), tr('Dates impossibles, âges improbables, liens incohérents.')],
             ['missing', 'sparkle', tr('Faits manquants'), tr('Ancêtres directs sans date, lieu ou parents.')],
+            ['verif', 'check', tr('Sources vérifiées'), tr('Faits vérifiés par IA à valider, faits modifiés à revérifier.')],
             ['dups', 'merge', tr('Doublons possibles'), tr('Personnes probablement saisies deux fois.')],
             ['stats', 'chart', tr('Statistiques'), tr('Chiffres clés, noms et lieux les plus fréquents.')],
           ] as const).map(([k, ic, t, d]) => (
@@ -39,6 +41,7 @@ export function ToolsView() {
         </div>
         {tab === 'checker' && <Checker />}
         {tab === 'missing' && <Missing />}
+        {tab === 'verif' && <VerificationTab />}
         {tab === 'dups' && <Dups />}
         {tab === 'stats' && <Stats />}
       </div>

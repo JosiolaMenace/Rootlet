@@ -72,6 +72,13 @@ Rootlet opens in the language of your computer or phone, and falls back to Engli
 - **Relationship calculator**: second cousin, great-uncle, brother-in-law and so on.
 - **Statistics**: most common surnames and places, births per decade, average age.
 
+### Verified sources, also for AI agents
+- Each fact can cite its sources, with their quality (direct evidence, indirect evidence, questionable, unreliable).
+- A fact checked against its source gets a discreet mark: **validated by you**, or **verified by AI** when an AI agent (Claude, ChatGPT, Gemini, Grok…) checked it. You can validate AI-verified facts in one click from Tools → Verified sources.
+- The mark travels in GEDCOM files. Every GEDCOM exported by Rootlet describes the convention in its header, so any AI agent you give the file to knows how to mark the facts it checks. When the file comes back, Rootlet shows them as verified.
+- Safeguards: a mark without a cited source is ignored, and a fact changed after its verification goes back to *to re-check*.
+- The convention is open and documented: [GEDCOM verification convention](https://rootlet-dev.github.io/Rootlet/spec/verified/).
+
 ## Family map
 
 The **Map** view shows where your family lived on an **OpenStreetMap** background, like MyHeritage's FamilyMap, with more filters:

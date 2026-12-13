@@ -7,6 +7,7 @@ import { displayName } from '../model/settings';
 import { ageText, birthEvent, deathEvent, immediateFamily, lifeSpan, parentFamily } from '../model/relations';
 import { formatDate, ageBetween, sortKey } from '../model/dates';
 import { eventLabel } from '../model/events';
+import { VerifBadge } from './verify';
 import { deletePerson } from '../model/ops';
 import { pickPhotos } from './editor';
 import type { GEvent, Person } from '../model/types';
@@ -129,7 +130,7 @@ function PanelContent({ p, menu, showAllFam, setShowAllFam }: { p: Person; menu:
               <div class="tl-item">
                 <div class="yr">{y}</div>
                 <div class="ev">
-                  <b>{eventLabel(e.type, e.label)}{e.with ? tr(' avec {0}', e.with) : ''}{e.value && e.type !== 'DEAT' ? ` : ${e.value}` : ''}</b>
+                  <b>{eventLabel(e.type, e.label)}{e.with ? tr(' avec {0}', e.with) : ''}{e.value && e.type !== 'DEAT' ? ` : ${e.value}` : ''}<VerifBadge e={e} /></b>
                   <small>{[formatDate(e.date, true), e.place].filter(Boolean).join(' · ')}</small>
                   {a !== undefined && a >= 0 && <small class="muted-3">{trn(a, 'À {0} an', 'À {0} ans')}</small>}
                   {e.cause && <small>{tr('Cause :')} {e.cause}</small>}

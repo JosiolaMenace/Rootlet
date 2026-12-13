@@ -4,6 +4,7 @@ import type { Family, GEvent, Person, RelType, Sex } from '../model/types';
 import { closeModal, openModal, select, store, toast, version, type Relation, confirmDialog, setRoot } from '../state';
 import { Avatar, Check, DateInput, Field, Modal, PersonPicker, PlaceInput, Seg, Empty } from './common';
 import { Icon } from './icons';
+import { EventSources } from './verify';
 import { displayName } from '../model/settings';
 import { addChild, addParent, addPerson, addSibling, addSpouse, deletePerson, linkChild, linkParent, linkSibling, linkSpouse, unlinkChild, unlinkPartner, upsertEvent, type PersonInput } from '../model/ops';
 import { childrenOfFamily, lifeSpan, parentFamily, spouseIn, unionsOf } from '../model/relations';
@@ -164,8 +165,15 @@ export function LinkExisting({ relation, anchor }: { relation: Relation; anchor:
 // ----------------------------------------------------------------------------------
 type Draft = { p: Person; fams: Map<string, Family> };
 
+/** Drops empty citation rows left in the editor. */
+function cleanCites(e: GEvent): GEvent {
+  if (!e.cites) return e;
+  const cites = e.cites.filter((c) => c.text.trim() || c.src);
+  return { ...e, cites: cites.length ? cites : undefined };
+}
+
 function clonePerson(p: Person): Person {
-  return { ...p, events: p.events.map((e) => ({ ...e, sources: e.sources ? [...e.sources] : undefined })), famc: p.famc.map((x) => ({ ...x })), fams: [...p.fams], photos: [...p.photos], sources: p.sources ? [...p.sources] : undefined, altNames: p.altNames ? [...p.altNames] : undefined };
+  return { ...p, events: p.events.map((e) => ({ ...e, sources: e.sources ? [...e.sources] : undefined, cites: e.cites ? e.cites.map((c) => ({ ...c })) : undefined })), famc: p.famc.map((x) => ({ ...x })), fams: [...p.fams], photos: [...p.photos], sources: p.sources ? [...p.sources] : undefined, altNames: p.altNames ? [...p.altNames] : undefined };
 }
 
 export function PersonEditor({ pid, tab: tab0 }: { pid: string; tab?: string }) {
@@ -194,7 +202,7 @@ export function PersonEditor({ pid, tab: tab0 }: { pid: string; tab?: string }) 
       s.transact(tr('Modification de {0}', displayName(p)), (tx) => {
         const cur = tx.person(pid)!;
         // keep relations from store (they may have changed through immediate actions)
-        tx.putPerson({ ...p, famc: cur.famc, fams: cur.fams, photos: cur.photos, photo: p.photo && cur.photos.includes(p.photo) ? p.photo : cur.photo });
+        tx.putPerson({ ...p, events: p.events.map(cleanCites), famc: cur.famc, fams: cur.fams, photos: cur.photos, photo: p.photo && cur.photos.includes(p.photo) ? p.photo : cur.photo });
         for (const [fid, f] of draft.fams) {
           const cf = tx.family(fid);
           if (cf) tx.putFamily({ ...cf, rel: f.rel, events: f.events, note: f.note });
@@ -308,7 +316,7 @@ function EventsEditor({ events, onChange }: { events: GEvent[]; onChange: (e: GE
             </div>
             {e.type === 'DEAT' && <Field label={tr('Cause')}><input class="input" value={e.cause ?? ''} onInput={(x) => set(i, { cause: (x.target as HTMLInputElement).value || undefined })} /></Field>}
             <Field label={tr('Description / note')}><input class="input" value={e.note ?? ''} onInput={(x) => set(i, { note: (x.target as HTMLInputElement).value || undefined })} /></Field>
-            {e.sources?.length ? <div class="muted" style={{ fontSize: 12.5 }}>{tr('Sources :')} {e.sources.join(' · ')}</div> : null}
+            <EventSources e={e} onChange={(patch) => set(i, patch)} />
           </div>
         );
       })}

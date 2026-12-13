@@ -65,6 +65,9 @@ writeFileSync('dist/web/manifest.webmanifest', JSON.stringify({
   file_handlers: [{ action: './', accept: { 'text/plain': ['.ged'] } }],
 }, null, 2));
 for (const f of ['icon-192.png', 'icon-512.png']) { try { copyFileSync(`assets/${f}`, `dist/web/${f}`); } catch { /* optional */ } }
+// Public description of the GEDCOM verification convention (linked from exported files).
+mkdirSync('dist/web/spec/verified', { recursive: true });
+copyFileSync('site/spec/verified/index.html', 'dist/web/spec/verified/index.html');
 const ver = Date.now().toString(36);
 writeFileSync('dist/web/sw.js', `const C='rootlet-${ver}';const F=['./','./index.html','./icon.svg','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(F)).then(()=>self.skipWaiting()))});

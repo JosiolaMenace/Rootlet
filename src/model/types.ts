@@ -23,9 +23,39 @@ export interface GEvent {
   value?: string;
   cause?: string;
   note?: string;
-  /** Free-text citations. */
+  /** Free-text citations (legacy; replaced by cites, read through citesOf()). */
   sources?: string[];
+  /** Source citations (GEDCOM SOUR under the event). */
+  cites?: Citation[];
+  /** Verification mark (Rootlet convention, GEDCOM _VERIFIED). */
+  verif?: Verification;
   extra?: GedNode[];
+}
+
+/** A source cited for an event. */
+export interface Citation {
+  /** Readable text shown in Rootlet (source title, page, transcription…). */
+  text: string;
+  /** id of a GEDCOM SOUR record this citation points to (kept for export). */
+  src?: string;
+  /** Original inline GEDCOM text when `text` was built from several parts. */
+  raw?: string;
+  page?: string;
+  /** GEDCOM certainty assessment (QUAY): 0 unreliable, 1 questionable, 2 secondary, 3 direct evidence. */
+  quay?: 0 | 1 | 2 | 3;
+  extra?: GedNode[];
+}
+
+/** Who checked an event against its sources, and when. */
+export interface Verification {
+  by: 'ai' | 'human';
+  /** Tool or person that verified (e.g. "Claude"). */
+  agent?: string;
+  /** GEDCOM date of the verification. */
+  date?: string;
+  method?: string;
+  /** Fingerprint of the event when it was verified: a later change invalidates the mark. */
+  hash?: string;
 }
 
 export interface Person {

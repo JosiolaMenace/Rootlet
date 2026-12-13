@@ -2,6 +2,7 @@
 import type { GEvent, GedNode, Person, TreeData } from '../model/types';
 import { normalizeDate } from '../model/dates';
 import { writeNode } from './parse';
+import { citesOf, isVerified, verifNote, HEADER_NOTE } from '../model/verify';
 
 const MONTHS = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
 function gedToday(d = new Date()) { return `${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}`; }
@@ -26,7 +27,24 @@ function eventNode(e: GEvent): GedNode {
   }
   if (e.cause) n.children!.push({ tag: 'CAUS', value: e.cause });
   if (e.note) n.children!.push({ tag: 'NOTE', value: e.note });
-  for (const s of e.sources ?? []) n.children!.push({ tag: 'SOUR', value: s });
+  for (const c of citesOf(e)) {
+    const kids: GedNode[] = [];
+    if (c.page) kids.push({ tag: 'PAGE', value: c.page });
+    if (c.quay !== undefined) kids.push({ tag: 'QUAY', value: String(c.quay) });
+    if (c.extra) kids.push(...c.extra);
+    n.children!.push({ tag: 'SOUR', value: c.src ? `@${c.src}@` : c.raw ?? c.text, children: kids.length ? kids : undefined });
+  }
+  if (isVerified(e)) {
+    // Only marks that are still valid (sourced, fact unchanged) leave Rootlet.
+    const v = e.verif!;
+    const vk: GedNode[] = [{ tag: 'BY', value: v.by === 'human' ? 'HUMAN' : 'AI' }];
+    if (v.agent) vk.push({ tag: 'AGENT', value: v.agent });
+    if (v.date) vk.push({ tag: 'DATE', value: v.date });
+    if (v.method) vk.push({ tag: 'METHOD', value: v.method });
+    if (v.hash) vk.push({ tag: '_HASH', value: v.hash });
+    n.children!.push({ tag: '_VERIFIED', children: vk });
+    n.children!.push({ tag: 'NOTE', value: verifNote(v) });
+  }
   if (e.extra) n.children!.push(...e.extra);
   if (!n.value && !n.children!.length && (e.type === 'DEAT' || e.type === 'BURI' || e.type === 'BIRT' || e.type === 'MARR' || e.type === 'DIV')) n.value = 'Y';
   return n;
@@ -55,6 +73,7 @@ export function exportGedcom(tree: TreeData, opts: ExportOptions = {}): string {
       { tag: 'LANG', value: 'French' },
       { tag: 'SUBM', value: '@SUBM1@' },
       { tag: 'FILE', value: `${tree.meta.name}.ged` },
+      { tag: 'NOTE', value: HEADER_NOTE },
     ],
   };
   if (tree.meta.rootId) head.children!.push({ tag: '_ROOT', value: xref(tree.meta.rootId) });
