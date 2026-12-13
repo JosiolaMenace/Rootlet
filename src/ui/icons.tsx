@@ -72,13 +72,26 @@ export function Icon({ name, ...rest }: { name: keyof typeof P | string } & JSX.
 }
 
 export function Logo({ size = 26 }: { size?: number }) {
+  const g = 'var(--logo, #2c7a63)', c = '#f6f1e4';
   return (
-    <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden="true">
-      <rect width="32" height="32" rx="9" fill="var(--accent)" />
-      <path d="M16 26V15" stroke="#fff" stroke-width="2.2" stroke-linecap="round" />
-      <path d="M16 18c-4.5 0-7-2.6-7-7 4.4 0 7 2.6 7 7z" fill="#fff" opacity=".95" />
-      <path d="M16 15c0-4.4 2.6-7.5 7-7.5 0 4.4-2.6 7.5-7 7.5z" fill="#fff" opacity=".75" />
-      <path d="M11 26h10" stroke="#fff" stroke-width="2.2" stroke-linecap="round" opacity=".6" />
+    <svg width={size} height={size} viewBox="0 0 1024 1024" aria-hidden="true">
+      <rect width="1024" height="1024" rx="232" fill={g} />
+      <path d="M232 1024A232 232 0 0 1 0 792V700C230 590 794 590 1024 700V792A232 232 0 0 1 792 1024Z" fill={c} />
+      <path d="M512 640C512 575 506 520 512 450" stroke={c} stroke-width="42" stroke-linecap="round" fill="none" />
+      <g fill="none" stroke={g} stroke-linecap="round" stroke-width="36">
+        <path d="M512 616C512 700 498 780 508 880" stroke-linecap="butt" stroke-width="40" />
+        <circle cx="508" cy="880" r="20" fill={g} stroke="none" />
+        <path d="M509 715C465 745 415 755 372 800" />
+        <path d="M506 785C555 805 600 815 640 855" />
+      </g>
+      <path d="M512 470C470 330 360 255 200 262C196 420 320 515 512 470Z" fill={c} />
+      <path d="M512 452C530 300 650 215 818 215C820 385 705 470 512 452Z" fill={c} />
+      {size >= 40 && (
+        <g fill="none" stroke={g} stroke-width="20" stroke-linecap="round" opacity=".5">
+          <path d="M470 455C410 405 330 345 262 310" />
+          <path d="M555 430C620 365 700 300 768 262" />
+        </g>
+      )}
     </svg>
   );
 }

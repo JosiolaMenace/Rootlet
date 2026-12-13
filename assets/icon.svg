@@ -1,1 +1,21 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#2c7a63"/><path d="M16 26V15" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/><path d="M16 18c-4.5 0-7-2.6-7-7 4.4 0 7 2.6 7 7z" fill="#fff" opacity=".95"/><path d="M16 15c0-4.4 2.6-7.5 7-7.5 0 4.4-2.6 7.5-7 7.5z" fill="#fff" opacity=".75"/><path d="M11 26h10" stroke="#fff" stroke-width="2.2" stroke-linecap="round" opacity=".6"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <defs><clipPath id="c"><rect width="1024" height="1024" rx="232"/></clipPath></defs>
+  <g clip-path="url(#c)">
+    <rect width="1024" height="1024" fill="#2c7a63"/>
+    <path d="M0 700 C 230 590 794 590 1024 700 V1024 H0 Z" fill="#f6f1e4"/>
+    <path d="M512 640 C 512 575 506 520 512 450" stroke="#f6f1e4" stroke-width="42" stroke-linecap="round" fill="none"/>
+    <g fill="none" stroke="#2c7a63" stroke-linecap="round" stroke-linejoin="round" stroke-width="36">
+      <path d="M512 616 C 512 700 498 780 508 880" stroke-linecap="butt" stroke-width="40"/>
+      <circle cx="508" cy="880" r="20" fill="#2c7a63" stroke="none"/>
+      <path d="M509 715 C 465 745 415 755 372 800"/>
+      <path d="M506 785 C 555 805 600 815 640 855"/>
+    </g>
+    
+    <path d="M512 470 C 470 330 360 255 200 262 C 196 420 320 515 512 470 Z" fill="#f6f1e4"/>
+    <path d="M512 452 C 530 300 650 215 818 215 C 820 385 705 470 512 452 Z" fill="#f6f1e4"/>
+    <g fill="none" stroke="#2c7a63" stroke-width="20" stroke-linecap="round" opacity=".5">
+      <path d="M470 455 C 410 405 330 345 262 310"/>
+      <path d="M555 430 C 620 365 700 300 768 262"/>
+    </g>
+  </g>
+</svg>
