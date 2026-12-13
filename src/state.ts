@@ -5,10 +5,11 @@ import { TreeStore, emptyTree, newId } from './model/store';
 import * as db from './model/db';
 import { importGedcom } from './gedcom/import';
 import { exportGedcom, type ExportOptions } from './gedcom/export';
+import { exportCsv } from './gedcom/csv';
 import { generateTree } from './model/sample';
 import { onSettings } from './model/settings';
 import * as desk from './desktop';
-import { tr, trn } from './i18n';
+import { currentLang, tr, trn } from './i18n';
 
 export type View = 'family' | 'pedigree' | 'descendants' | 'fan' | 'list' | 'map' | 'charts' | 'tools';
 export type Relation = 'father' | 'mother' | 'brother' | 'sister' | 'spouse' | 'son' | 'daughter' | 'sibling' | 'child' | 'parent' | 'person';
@@ -397,6 +398,21 @@ export function exportCurrentGedcom(opts: ExportOptions = {}) {
   const txt = exportGedcom(s.data, opts);
   download(`${safeName(s.data.meta.name)}.ged`, '﻿' + txt, 'text/plain;charset=utf-8');
   toast(tr('Fichier GEDCOM exporté.'));
+}
+
+/** Same GEDCOM content in a .txt file, for tools (AI assistants…) that refuse the .ged extension. */
+export function exportCurrentGedcomTxt(opts: ExportOptions = {}) {
+  const s = store.value;
+  if (!s) return;
+  void download(`${safeName(s.data.meta.name)} GEDCOM.txt`, '\ufeff' + exportGedcom(s.data, opts), 'text/plain;charset=utf-8', tr('Fichier texte exporté'));
+}
+
+/** One row per person. ";" outside English so that Excel opens it in columns directly. */
+export function exportCurrentCsv(opts: ExportOptions = {}) {
+  const s = store.value;
+  if (!s) return;
+  const csv = exportCsv(s.data, { privatizeLiving: opts.privatizeLiving, sep: currentLang() === 'en' ? ',' : ';' });
+  void download(`${safeName(s.data.meta.name)}.csv`, '\ufeff' + csv, 'text/csv;charset=utf-8', tr('Fichier CSV exporté'));
 }
 
 // ---------- full backup (.rootlet = JSON + photos) ----------

@@ -769,5 +769,20 @@
  "Vérifié par IA ({0}) le {1}": "Verified by AI ({0}) on {1}",
  "Vérifié par IA le {0}": "Verified by AI on {0}",
  "vérifiés par IA": "verified by AI",
- "Vérifiés par IA ({0})": "Verified by AI ({0})"
+ "Vérifiés par IA ({0})": "Verified by AI ({0})",
+ "Aussi en": "Also as",
+ "Le même fichier GEDCOM en texte brut, pour les outils qui n'acceptent pas le format .ged": "The same GEDCOM file as plain text, for tools that don't accept the .ged format",
+ "Une ligne par personne, pour un tableur": "One row per person, for a spreadsheet",
+ "Fichier texte exporté": "Text file exported",
+ "Fichier CSV exporté": "CSV file exported",
+ "Naissance (date)": "Birth (date)",
+ "Naissance (lieu)": "Birth (place)",
+ "Décès (date)": "Death (date)",
+ "Décès (lieu)": "Death (place)",
+ "Conjoints": "Spouses",
+ "Autres événements": "Other events",
+ "Faits vérifiés": "Verified facts",
+ "validé": "validated",
+ "vérifié par IA": "verified by AI",
+ "décédé(e)": "deceased"
 }

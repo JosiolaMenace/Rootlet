@@ -1,6 +1,6 @@
 // Tree management, import / export, settings, help and confirmation dialogs.
 import { useEffect, useState } from 'preact/hooks';
-import { libraryPath, revealLibrary, storageWhere, mirrorById, closeModal, confirmDialog, createTree, deleteTreeById, duplicateTree, exportBackup, exportCurrentGedcom, importBackup, importGedcomFile, openTree, renameCurrent, settingsOpen, store, trees, openModal, toast, refreshTreeList } from '../state';
+import { libraryPath, revealLibrary, storageWhere, mirrorById, closeModal, confirmDialog, createTree, deleteTreeById, duplicateTree, exportBackup, exportCurrentGedcom, exportCurrentGedcomTxt, exportCurrentCsv, importBackup, importGedcomFile, openTree, renameCurrent, settingsOpen, store, trees, openModal, toast, refreshTreeList } from '../state';
 import { Check, Field, Modal, Seg } from './common';
 import { Icon } from './icons';
 import { DEFAULTS, resetSettings, settings, updateSettings } from '../model/settings';
@@ -132,6 +132,12 @@ export function ExportDialog() {
           <p class="muted" style={{ marginTop: 0 }}>{trn(s.data.persons.size, 'Le format standard de la généalogie, lisible par MyHeritage, Geneanet, Ancestry, Heredis, Gramps… ({0} personne). Les photos ne sont pas incluses.', 'Le format standard de la généalogie, lisible par MyHeritage, Geneanet, Ancestry, Heredis, Gramps… ({0} personnes). Les photos ne sont pas incluses.')}</p>
           <Check checked={priv} onChange={setPriv}>{tr('Masquer les détails des personnes vivantes')}</Check>
           <button class="btn primary" style={{ marginTop: 8 }} onClick={() => { exportCurrentGedcom({ privatizeLiving: priv }); closeModal(); }}><Icon name="download" />{isDesktop ? tr('Exporter en GEDCOM…') : tr('Télécharger le GEDCOM')}</button>
+          <div class="muted" style={{ fontSize: 12.5, marginTop: 8 }}>
+            {tr('Aussi en')}{' '}
+            <button class="link-btn" style={{ fontSize: 12.5 }} title={tr('Le même fichier GEDCOM en texte brut, pour les outils qui n\'acceptent pas le format .ged')} onClick={() => { exportCurrentGedcomTxt({ privatizeLiving: priv }); closeModal(); }}>.txt</button>
+            {' · '}
+            <button class="link-btn" style={{ fontSize: 12.5 }} title={tr('Une ligne par personne, pour un tableur')} onClick={() => { exportCurrentCsv({ privatizeLiving: priv }); closeModal(); }}>CSV</button>
+          </div>
         </div>
         <div class="ev-card">
           <div class="ev-h"><Icon name="save" width={20} /><b>{tr('Sauvegarde complète Rootlet (.rootlet)')}</b></div>

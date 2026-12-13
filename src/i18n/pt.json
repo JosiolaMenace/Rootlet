@@ -769,5 +769,20 @@
  "Vérifié par IA ({0}) le {1}": "Verificado por IA ({0}) em {1}",
  "Vérifié par IA le {0}": "Verificado por IA em {0}",
  "vérifiés par IA": "verificados por IA",
- "Vérifiés par IA ({0})": "Verificados por IA ({0})"
+ "Vérifiés par IA ({0})": "Verificados por IA ({0})",
+ "Aussi en": "Também em",
+ "Le même fichier GEDCOM en texte brut, pour les outils qui n'acceptent pas le format .ged": "O mesmo ficheiro GEDCOM em texto simples, para as ferramentas que não aceitam o formato .ged",
+ "Une ligne par personne, pour un tableur": "Uma linha por pessoa, para uma folha de cálculo",
+ "Fichier texte exporté": "Ficheiro de texto exportado",
+ "Fichier CSV exporté": "Ficheiro CSV exportado",
+ "Naissance (date)": "Nascimento (data)",
+ "Naissance (lieu)": "Nascimento (local)",
+ "Décès (date)": "Óbito (data)",
+ "Décès (lieu)": "Óbito (local)",
+ "Conjoints": "Cônjuges",
+ "Autres événements": "Outros eventos",
+ "Faits vérifiés": "Factos verificados",
+ "validé": "validado",
+ "vérifié par IA": "verificado por IA",
+ "décédé(e)": "falecido/a"
 }
