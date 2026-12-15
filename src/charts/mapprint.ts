@@ -1,7 +1,8 @@
 // High-resolution static map rendering for printing / PNG export (tiles + pins + heatmap + legend).
 import type { MapSpot, Migration, Cat } from '../model/mapdata';
 import { CATS, CAT_COLOR } from '../model/mapdata';
-import { tr, trn, fmtDay } from '../i18n';
+import { tr, trn, fmtDay, currentLang } from '../i18n';
+import { loadVectorBase, type VectorBase, type VLabel } from './vectorbase';
 
 export type BaseStyle = 'epure' | 'satellite' | 'plan' | 'aucun';
 
@@ -65,6 +66,8 @@ interface Scene {
   bg: string; src: TileSource | null;
   /** Background tiles composited at output size (null without background). */
   base: HTMLCanvasElement | null;
+  /** Vector background (clean style): editable shapes instead of an image. */
+  vector: VectorBase | null;
   toPx: (lat: number, lon: number) => [number, number];
 }
 
@@ -87,7 +90,11 @@ async function prepare(o: PrintOptions): Promise<Scene> {
   const x0 = cx - viewW / 2; const y0 = cy - viewH / 2;
   const toPx = (lat: number, lon: number): [number, number] => [(lonToX(lon, z) - x0) * scale, (latToY(lat, z) - y0) * scale];
   let base: HTMLCanvasElement | null = null;
-  if (src) {
+  let vector: VectorBase | null = null;
+  if (o.style === 'epure' && !o.dark) {
+    vector = await loadVectorBase({ z, x0, y0, viewW, viewH, scale, width: W, height: mapH, unit: W / 1600, lang: currentLang(), onProgress: o.onProgress });
+  }
+  if (src && !vector) {
     const n = 2 ** z;
     const tx0 = Math.floor(x0 / TILE); const tx1 = Math.floor((x0 + viewW) / TILE);
     const ty0 = Math.max(0, Math.floor(y0 / TILE)); const ty1 = Math.min(n - 1, Math.floor((y0 + viewH) / TILE));
@@ -111,7 +118,7 @@ async function prepare(o: PrintOptions): Promise<Scene> {
     }
   }
   return {
-    o, W, H, titleH, mapH, unit: W / 1600, src, base, toPx,
+    o, W, H, titleH, mapH, unit: W / 1600, src, base, vector, toPx,
     bg: o.style === 'satellite' ? '#0b1a2a' : o.dark ? '#1b1f1d' : '#f2f1ec',
   };
 }
@@ -150,7 +157,33 @@ function legendInfo(sc: Scene, measure: (t: string, size: number, weight: number
   return { items, foot, pad, lh, w, h, x: 20 * u, y: sc.H - h - 20 * u };
 }
 
-const attribution = (sc: Scene) => (sc.src?.attribution ? sc.src.attribution + ' · ' : '') + tr('Rootlet · {0}', fmtDay(Date.now()));
+const attribution = (sc: Scene) => {
+  const a = sc.vector ? sc.vector.attribution : sc.src?.attribution;
+  return (a ? a + ' · ' : '') + tr('Rootlet · {0}', fmtDay(Date.now()));
+};
+
+/** Names of the vector background that do not collide with pins, place labels or each other. */
+function mapLabels(sc: Scene): VLabel[] {
+  if (!sc.vector) return [];
+  const u = sc.unit;
+  const taken: { x: number; y: number; w: number; h: number }[] = [];
+  const ours = new Set(sc.o.spots.map((s) => s.name.split(',')[0].trim().toLowerCase()));
+  if (sc.o.pins) {
+    for (const s of sc.o.spots) { const [x, y] = sc.toPx(s.lat, s.lon); const r = pinRadius(sc, s.total); taken.push({ x: x - r, y: y - r, w: 2 * r, h: 2 * r }); }
+    for (const b of labelBoxes(sc, (t) => measureText(t, 13 * u, 600))) taken.push(b);
+  }
+  const res: VLabel[] = [];
+  for (const l of sc.vector.labels) {
+    if (res.length >= 60) break;
+    if (sc.o.pins && (l.kind === 'city' || l.kind === 'town') && ours.has(l.text.toLowerCase())) continue;
+    const w = measureText(l.text, l.size, l.weight) + (l.spacing ?? 0) * l.text.length;
+    const box = { x: l.x - w / 2 - 3 * u, y: l.y - l.size * 0.7, w: w + 6 * u, h: l.size * 1.4 };
+    if (box.x < 4 * u || box.y < 4 * u || box.x + box.w > sc.W - 4 * u || box.y + box.h > sc.mapH - 4 * u) continue;
+    if (taken.some((p) => !(box.x > p.x + p.w || box.x + box.w < p.x || box.y > p.y + p.h || box.y + box.h < p.y))) continue;
+    taken.push(box); res.push(l);
+  }
+  return res;
+}
 
 /** Heatmap layer as a separate transparent canvas (map area size). */
 function heatLayer(sc: Scene): HTMLCanvasElement {
@@ -183,6 +216,27 @@ function drawCanvas(sc: Scene): HTMLCanvasElement {
   ctx.translate(0, titleH);
   ctx.beginPath(); ctx.rect(0, 0, W, mapH); ctx.clip();
   if (sc.base) ctx.drawImage(sc.base, 0, 0);
+  if (sc.vector) {
+    ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+    for (const l of sc.vector.layers) {
+      const path = new Path2D(l.d);
+      if (l.fill) { ctx.fillStyle = l.fill; ctx.fill(path); }
+      if (l.stroke) {
+        ctx.strokeStyle = l.stroke; ctx.lineWidth = l.width ?? 1;
+        ctx.setLineDash(l.dash ? l.dash.split(' ').map(Number) : []);
+        ctx.stroke(path);
+      }
+    }
+    ctx.setLineDash([]);
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    for (const l of mapLabels(sc)) {
+      ctx.font = `${l.italic ? 'italic ' : ''}${l.weight} ${Math.round(l.size)}px ${FONT}`;
+      ctx.fillStyle = l.color;
+      if (l.spacing) (ctx as any).letterSpacing = `${l.spacing}px`;
+      ctx.fillText(l.text, l.x, l.y);
+      if (l.spacing) (ctx as any).letterSpacing = '0px';
+    }
+  }
   if (o.showMigrations && o.migrations.length) {
     ctx.lineCap = 'round';
     ctx.strokeStyle = o.style === 'satellite' ? 'rgba(255,255,255,.75)' : 'rgba(44,122,99,.6)';
@@ -256,72 +310,96 @@ function drawCanvas(sc: Scene): HTMLCanvasElement {
 
 const esc = (t: string) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const n2 = (v: number) => Math.round(v * 100) / 100;
+/** Baseline that visually centres a line of text on y (design tools ignore dominant-baseline). */
+const mid = (y: number, size: number) => n2(y + size * 0.36);
 
 /**
- * Vector rendering: pins, labels, migrations, title and legend are SVG shapes and text;
- * the map background (tiles) and the heatmap are embedded images.
+ * Vector rendering for design tools (Illustrator, Figma, Inkscape…). Every element is grouped in a named
+ * layer. With the clean style the map itself is vector (water, rivers, borders, roads, names), so colours
+ * can be changed; satellite and street backgrounds and the heatmap are images embedded in the file.
  * `size` gives the physical size (e.g. ['297mm', '210mm']) so that the file prints at the right scale.
  */
 export async function renderMapSvg(o: PrintOptions, size?: [string, string]): Promise<string> {
   const sc = await prepare(o);
   const { W, H, titleH, mapH, unit } = sc;
   const out: string[] = [];
-  const f = (size: number, weight = 400) => `font-family="${FONT}" font-size="${n2(size)}"${weight !== 400 ? ` font-weight="${weight}"` : ''}`;
-  out.push(`<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${size ? size[0] : W}" height="${size ? size[1] : H}" viewBox="0 0 ${W} ${H}">`);
+  const font = (sz: number, weight = 400, italic = false) =>
+    `font-family="Inter, Helvetica Neue, Arial, sans-serif" font-size="${n2(sz)}"${weight !== 400 ? ` font-weight="${weight}"` : ''}${italic ? ' font-style="italic"' : ''}`;
+  const image = (id: string, w: number, h: number, data: string) =>
+    `<image id="${id}" x="0" y="0" width="${w}" height="${h}" preserveAspectRatio="none" xlink:href="${data}"/>`;
+  out.push(`<?xml version="1.0" encoding="UTF-8"?>`);
+  out.push(`<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" width="${size ? size[0] : W}" height="${size ? size[1] : H}" viewBox="0 0 ${W} ${H}">`);
   out.push(`<title>${esc(o.title || 'Rootlet')}</title>`);
   out.push(`<defs><clipPath id="map-area"><rect x="0" y="0" width="${W}" height="${mapH}"/></clipPath></defs>`);
-  out.push(`<rect width="${W}" height="${H}" fill="${sc.bg}"/>`);
-  out.push(`<g transform="translate(0 ${titleH})" clip-path="url(#map-area)">`);
-  if (sc.base) {
-    const jpg = o.style !== 'aucun';
-    out.push(`<image x="0" y="0" width="${W}" height="${mapH}" preserveAspectRatio="none" href="${sc.base.toDataURL(jpg ? 'image/jpeg' : 'image/png', 0.9)}"/>`);
+  out.push(`<rect id="background" width="${W}" height="${H}" fill="${sc.bg}"/>`);
+  out.push(`<g id="map" transform="translate(0 ${titleH})" clip-path="url(#map-area)">`);
+  if (sc.base) out.push(image('map-image', W, mapH, sc.base.toDataURL('image/jpeg', 0.9)));
+  if (sc.vector) {
+    for (const l of sc.vector.layers) {
+      const attrs = l.fill ? `fill="${l.fill}" stroke="none"` : `fill="none" stroke="${l.stroke}" stroke-width="${n2(l.width ?? 1)}" stroke-linejoin="round" stroke-linecap="round"${l.dash ? ` stroke-dasharray="${l.dash}"` : ''}`;
+      out.push(`<path id="${l.id}" ${attrs} d="${l.d}"/>`);
+    }
+    const labels = mapLabels(sc);
+    if (labels.length) {
+      out.push('<g id="map-names">');
+      for (const l of labels) {
+        out.push(`<text x="${n2(l.x)}" y="${mid(l.y, l.size)}" text-anchor="middle" fill="${l.color}" ${font(Math.round(l.size), l.weight, l.italic)}${l.spacing ? ` letter-spacing="${n2(l.spacing)}"` : ''}>${esc(l.text)}</text>`);
+      }
+      out.push('</g>');
+    }
   }
   if (o.showMigrations && o.migrations.length) {
-    const stroke = o.style === 'satellite' ? 'rgba(255,255,255,.75)' : 'rgba(44,122,99,.6)';
-    out.push(`<g fill="none" stroke="${stroke}" stroke-width="${n2(Math.max(1.5, 2.2 * unit))}" stroke-linecap="round">`);
+    const stroke = o.style === 'satellite' ? '#ffffff' : '#2c7a63';
+    out.push(`<g id="migrations" fill="none" stroke="${stroke}" stroke-opacity="${o.style === 'satellite' ? 0.75 : 0.6}" stroke-width="${n2(Math.max(1.5, 2.2 * unit))}" stroke-linecap="round">`);
     for (const m of migrationCurves(sc)) out.push(`<path d="M${n2(m.ax)} ${n2(m.ay)}Q${n2(m.mx)} ${n2(m.my)} ${n2(m.bx)} ${n2(m.by)}"/>`);
     out.push('</g>');
   }
-  if (o.heat && o.spots.length) out.push(`<image x="0" y="0" width="${W}" height="${mapH}" href="${heatLayer(sc).toDataURL('image/png')}"/>`);
+  if (o.heat && o.spots.length) out.push(image('heatmap', W, mapH, heatLayer(sc).toDataURL('image/png')));
   if (o.pins) {
-    out.push('<g>');
+    out.push('<g id="pins">');
     for (const s of [...o.spots].sort((a, b) => a.total - b.total)) {
       const [x, y] = sc.toPx(s.lat, s.lon);
       if (x < -50 || y < -50 || x > W + 50 || y > mapH + 50) continue;
       const r = pinRadius(sc, s.total);
-      out.push(`<circle cx="${n2(x)}" cy="${n2(y)}" r="${n2(r)}" fill="${CAT_COLOR[s.main]}" stroke="#fff" stroke-width="${n2(2 * unit)}"/>`);
-      if (s.total > 1 && r > 9 * unit) out.push(`<text x="${n2(x)}" y="${n2(y + r * 0.05)}" text-anchor="middle" dominant-baseline="central" fill="#fff" ${f(Math.round(r * 0.95), 700)}>${s.total}</text>`);
+      out.push(`<g><circle cx="${n2(x)}" cy="${n2(y)}" r="${n2(r)}" fill="${CAT_COLOR[s.main]}" stroke="#ffffff" stroke-width="${n2(2 * unit)}"/>`);
+      if (s.total > 1 && r > 9 * unit) out.push(`<text x="${n2(x)}" y="${mid(y + r * 0.05, Math.round(r * 0.95))}" text-anchor="middle" fill="#ffffff" ${font(Math.round(r * 0.95), 700)}>${s.total}</text>`);
+      out.push('</g>');
     }
-    out.push('</g><g>');
-    const bgLabel = o.style === 'satellite' ? 'rgba(0,0,0,.55)' : 'rgba(255,255,255,.85)';
-    const fgLabel = o.style === 'satellite' ? '#fff' : '#1d211f';
+    out.push('</g><g id="place-names">');
+    const sat = o.style === 'satellite';
     for (const b of labelBoxes(sc, (t) => measureText(t, 13 * unit, 600))) {
-      out.push(`<rect x="${n2(b.x)}" y="${n2(b.y)}" width="${n2(b.w)}" height="${n2(b.h)}" rx="${n2(5 * unit)}" fill="${bgLabel}"/>`);
-      out.push(`<text x="${n2(b.x + 4 * unit)}" y="${n2(b.ty)}" dominant-baseline="central" fill="${fgLabel}" ${f(Math.round(13 * unit), 600)}>${esc(b.name)}</text>`);
+      out.push(`<g><rect x="${n2(b.x)}" y="${n2(b.y)}" width="${n2(b.w)}" height="${n2(b.h)}" rx="${n2(5 * unit)}" fill="${sat ? '#000000' : '#ffffff'}" fill-opacity="${sat ? 0.55 : 0.85}"/>`);
+      out.push(`<text x="${n2(b.x + 4 * unit)}" y="${mid(b.ty, Math.round(13 * unit))}" fill="${sat ? '#ffffff' : '#1d211f'}" ${font(Math.round(13 * unit), 600)}>${esc(b.name)}</text></g>`);
     }
     out.push('</g>');
   }
   out.push('</g>');
   if (o.title) {
-    out.push(`<rect width="${W}" height="${titleH}" fill="#fff"/>`);
-    out.push(`<text x="${W / 2}" y="${n2(titleH * (o.subtitle ? 0.4 : 0.5))}" text-anchor="middle" dominant-baseline="central" fill="#1d211f" ${f(Math.round(titleH * 0.36), 700)}>${esc(o.title)}</text>`);
-    if (o.subtitle) out.push(`<text x="${W / 2}" y="${n2(titleH * 0.76)}" text-anchor="middle" dominant-baseline="central" fill="#646b67" ${f(Math.round(titleH * 0.18))}>${esc(o.subtitle)}</text>`);
+    out.push('<g id="title">');
+    out.push(`<rect width="${W}" height="${titleH}" fill="#ffffff"/>`);
+    const ts = Math.round(titleH * 0.36);
+    out.push(`<text x="${W / 2}" y="${mid(titleH * (o.subtitle ? 0.4 : 0.5), ts)}" text-anchor="middle" fill="#1d211f" ${font(ts, 700)}>${esc(o.title)}</text>`);
+    if (o.subtitle) { const ss = Math.round(titleH * 0.18); out.push(`<text x="${W / 2}" y="${mid(titleH * 0.76, ss)}" text-anchor="middle" fill="#646b67" ${font(ss)}>${esc(o.subtitle)}</text>`); }
     out.push(`<rect x="${n2(W / 2 - 30 * unit)}" y="${n2(titleH - 4 * unit)}" width="${n2(60 * unit)}" height="${n2(3 * unit)}" fill="#2c7a63"/>`);
+    out.push('</g>');
   }
   if (o.legend && (o.pins || o.heat)) {
     const L = legendInfo(sc, measureText);
-    out.push(`<g><rect x="${n2(L.x)}" y="${n2(L.y)}" width="${n2(L.w)}" height="${n2(L.h)}" rx="${n2(10 * unit)}" fill="rgba(255,255,255,.92)"/>`);
+    out.push(`<g id="legend"><rect x="${n2(L.x)}" y="${n2(L.y)}" width="${n2(L.w)}" height="${n2(L.h)}" rx="${n2(10 * unit)}" fill="#ffffff" fill-opacity="0.92"/>`);
+    const ls = Math.round(13 * unit);
     L.items.forEach((it, i) => {
       const y = L.y + L.pad + L.lh * i + L.lh / 2;
       out.push(`<circle cx="${n2(L.x + L.pad + 7 * unit)}" cy="${n2(y)}" r="${n2(7 * unit)}" fill="${it.color}"/>`);
-      out.push(`<text x="${n2(L.x + L.pad + 22 * unit)}" y="${n2(y)}" dominant-baseline="central" fill="#1d211f" ${f(Math.round(13 * unit), 600)}>${esc(it.label)}</text>`);
+      out.push(`<text x="${n2(L.x + L.pad + 22 * unit)}" y="${mid(y, ls)}" fill="#1d211f" ${font(ls, 600)}>${esc(it.label)}</text>`);
     });
-    out.push(`<text x="${n2(L.x + L.pad)}" y="${n2(L.y + L.pad + L.lh * L.items.length + L.lh / 2)}" dominant-baseline="central" fill="#646b67" ${f(Math.round(12 * unit))}>${esc(L.foot)}</text></g>`);
+    const fs = Math.round(12 * unit);
+    out.push(`<text x="${n2(L.x + L.pad)}" y="${mid(L.y + L.pad + L.lh * L.items.length + L.lh / 2, fs)}" fill="#646b67" ${font(fs)}>${esc(L.foot)}</text></g>`);
   }
   const attr = attribution(sc);
-  const aw = measureText(attr, 11 * unit) + 14 * unit;
-  out.push(`<rect x="${n2(W - aw)}" y="${n2(H - 20 * unit)}" width="${n2(aw)}" height="${n2(20 * unit)}" fill="rgba(255,255,255,.85)"/>`);
-  out.push(`<text x="${n2(W - 7 * unit)}" y="${n2(H - 10 * unit)}" text-anchor="end" dominant-baseline="central" fill="#444" ${f(Math.round(11 * unit))}>${esc(attr)}</text>`);
+  const as = Math.round(11 * unit);
+  const aw = measureText(attr, as) + 14 * unit;
+  out.push(`<g id="attribution"><rect x="${n2(W - aw)}" y="${n2(H - 20 * unit)}" width="${n2(aw)}" height="${n2(20 * unit)}" fill="#ffffff" fill-opacity="0.85"/>`);
+  out.push(`<text x="${n2(W - 7 * unit)}" y="${mid(H - 10 * unit, as)}" text-anchor="end" fill="#444444" ${font(as)}>${esc(attr)}</text></g>`);
   out.push('</svg>');
   return out.join('\n');
 }

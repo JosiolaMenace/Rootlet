@@ -452,7 +452,7 @@ export function MapPrintDialog() {
     } finally { setBusy(null); }
     const area = document.createElement('div');
     area.className = 'print-area';
-    area.innerHTML = svg;
+    area.innerHTML = svg.replace(/^<\?xml[^>]*>\s*/, '');
     const st = document.createElement('style');
     const [, , , page] = FORMATS[fmt];
     st.textContent = `@page { size: ${page}; margin: 6mm; } @media print { .print-area { display: block !important; width: 100%; height: ${fmt === 'a4p' ? '284mm' : fmt === 'a3l' ? '284mm' : '197mm'}; } } @media screen { .print-area { display: none; } }`;
@@ -483,7 +483,7 @@ export function MapPrintDialog() {
       <span class="muted" style={{ fontSize: 12.5 }}>{trn(res.spots.length, '{0} lieu', '{0} lieux')} · {trn(res.refs, '{0} événement', '{0} événements')}</span>
       <div class="grow" />
       <button class="btn" disabled={!!busy} onClick={() => void exportPng()}><Icon name="image" />{tr('PNG haute définition')}</button>
-      <button class="btn" disabled={!!busy} title={tr('Image vectorielle : noms, épingles et légende restent nets à toutes les tailles')} onClick={() => void exportSvg()}><Icon name="download" />SVG</button>
+      <button class="btn" disabled={!!busy} title={tr('Fichier vectoriel à retoucher dans Illustrator, Figma ou Inkscape. Avec le style épuré, la carte elle-même est vectorielle et ses couleurs se modifient.')} onClick={() => void exportSvg()}><Icon name="download" />SVG</button>
       <button class="btn primary" disabled={!img || !!busy} onClick={() => void doPrint()}><Icon name="print" />{tr('Imprimer / PDF')}</button>
     </>}>
       <div class="modal-b">

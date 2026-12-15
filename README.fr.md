@@ -89,7 +89,7 @@ La vue **Carte** montre où votre famille a vécu, sur un fond **OpenStreetMap**
 - **Migrations** : une courbe relie le lieu de naissance de chaque parent à celui de son enfant.
 - Fond **épuré**, **plan** ou **satellite**, et liste des lieux par pays. Un clic sur un lieu affiche les personnes qui y sont nées, mariées ou décédées.
 - Les lieux sont **localisés automatiquement** (OpenStreetMap Nominatim) puis enregistrés dans l'arbre. Un lieu mal placé se corrige en le recherchant ou en cliquant sur la carte. Les coordonnées sont importées et exportées en GEDCOM (`MAP` / `LATI` / `LONG`).
-- **Carte à imprimer** en A4 ou A3, au style épuré ou satellite, en PDF, en SVG (noms, épingles et légende vectoriels, nets à toutes les tailles) ou en PNG haute définition, avec titre et légende.
+- **Carte à imprimer** en A4 ou A3, au style épuré ou satellite, en PDF, en PNG haute définition ou en SVG. Au style épuré, le SVG se retouche entièrement dans Illustrator, Figma ou Inkscape : eau, rivières, frontières, routes et noms sont des formes vectorielles rangées en calques nommés, dont on peut changer toutes les couleurs, avec titre et légende.
 
 Le fond de carte et la localisation des lieux demandent une connexion Internet. Tout le reste de Rootlet fonctionne hors ligne.
 

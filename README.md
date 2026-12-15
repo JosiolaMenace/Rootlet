@@ -89,7 +89,7 @@ The **Map** view shows where your family lived on an **OpenStreetMap** backgroun
 - **Migrations**: a curve links each parent's birthplace to their child's.
 - **Clean**, **street** or **satellite** background, and a list of places by country. Clicking a place shows who was born, married or died there.
 - Places are **located automatically** (OpenStreetMap Nominatim) and saved in the tree. A misplaced location is fixed by searching for it or clicking on the map. Coordinates are imported and exported in GEDCOM (`MAP` / `LATI` / `LONG`).
-- **Printable map** in A4 or A3, in clean or satellite style, as PDF, SVG (vector names, pins and legend, sharp at any size) or high-resolution PNG, with a title and legend.
+- **Printable map** in A4 or A3, in clean or satellite style, as PDF, high-resolution PNG or SVG. In the clean style the SVG is fully editable in Illustrator, Figma or Inkscape: water, rivers, borders, roads and names are vector shapes in named layers, so you can change every colour, with a title and legend.
 
 The map background and place lookup need an Internet connection. Everything else in Rootlet works offline.
 

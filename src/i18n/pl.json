@@ -785,8 +785,8 @@
  "validé": "zatwierdzone",
  "vérifié par IA": "zweryfikowane przez AI",
  "décédé(e)": "zmarły/a",
- "Image vectorielle : noms, épingles et légende restent nets à toutes les tailles": "Obraz wektorowy: nazwy, pinezki i legenda pozostają ostre w każdym rozmiarze",
  "A4 paysage": "A4 poziomo",
  "A4 portrait": "A4 pionowo",
- "A3 paysage": "A3 poziomo"
+ "A3 paysage": "A3 poziomo",
+ "Fichier vectoriel à retoucher dans Illustrator, Figma ou Inkscape. Avec le style épuré, la carte elle-même est vectorielle et ses couleurs se modifient.": "Plik wektorowy do edycji w Illustratorze, Figmie lub Inkscape. W stylu prostym sama mapa też jest wektorowa i można zmieniać jej kolory."
 }
