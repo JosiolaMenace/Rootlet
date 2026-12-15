@@ -15,6 +15,10 @@ You only need one file. The others in the list below (`.sig`, `.tar.gz`, `latest
 
 > The installers are not digitally signed yet. On **Windows**, if "Windows protected your PC" appears, click **More info → Run anyway**. On **macOS**, **right-click → Open** the first time.
 
+### New in 1.5.1
+- Simpler downloads: one link per system at the top of this page, and fewer files to choose from
+- Generation settings now count the person: 1 = the person alone, 2 = with their parents (or children), 3 = up to grandparents… Each slider says what it shows. Your current views stay the same
+
 ### New in 1.5: updates inside Rootlet
 - Rootlet can look for a new version each time it opens, if you agree (it asks once; change it anytime in the ☰ menu)
 - The ☰ menu shows an **Updates** box with your version, a refresh button and, when a new version is out, an **Update** button that downloads, installs and restarts Rootlet (Windows, macOS, Linux AppImage). Updates are signed: Rootlet only installs versions published by the project
