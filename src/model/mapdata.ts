@@ -61,19 +61,24 @@ export interface MapResult {
   yearMax?: number;
 }
 
-/** People included by the scope, with their generation (ancestors positive, descendants negative). */
+/**
+ * People included by the scope, with their generation (ancestors positive, descendants negative).
+ * `gens` counts generations including the reference person, as in the printed charts:
+ * 1 = the person only, 2 = with parents (or children), 3 = with grandparents… 0 = no limit.
+ */
 export function peopleInScope(d: TreeData, rootId: string | undefined, scope: Scope, gens: number): Map<string, number> {
   const out = new Map<string, number>();
+  const steps = gens > 0 ? gens - 1 : 999;
   if (scope === 'all' || !rootId || !d.persons.has(rootId)) {
     for (const id of d.persons.keys()) out.set(id, 0);
-    if (rootId && d.persons.has(rootId)) for (const [id, g] of ancestorsOf(d, rootId, gens || 999)) out.set(id, g);
+    if (rootId && d.persons.has(rootId)) for (const [id, g] of ancestorsOf(d, rootId, steps)) out.set(id, g);
     return out;
   }
-  const anc = ancestorsOf(d, rootId, gens || 999);
+  const anc = ancestorsOf(d, rootId, steps);
   for (const [id, g] of anc) out.set(id, g);
   if (scope === 'direct' || scope === 'extended') {
     let frontier = [rootId];
-    for (let g = 1; frontier.length && g <= (gens || 999); g++) {
+    for (let g = 1; frontier.length && g <= steps; g++) {
       const next: string[] = [];
       for (const id of frontier) for (const c of childrenOf(d, d.persons.get(id)!)) if (!out.has(c.id)) { out.set(c.id, -g); next.push(c.id); }
       frontier = next;

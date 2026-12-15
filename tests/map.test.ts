@@ -88,6 +88,13 @@ describe('map', () => {
     const ext = computeMap(tree, { rootId: 'I1', scope: 'extended', gens: 0, cats: ['birth'], undated: true });
     expect(ext.spots.find((s) => s.name === 'Lille')!.total).toBe(2);
   });
+  it('counts generations including the reference person', () => {
+    expect([...peopleInScope(tree, 'I1', 'ancestors', 1).keys()]).toEqual(['I1']);
+    const two = peopleInScope(tree, 'I1', 'ancestors', 2);
+    expect(two.has('I2') && two.has('I3')).toBe(true);
+    expect(two.has('I5')).toBe(false);
+    expect(peopleInScope(tree, 'I1', 'ancestors', 3).get('I5')).toBe(2);
+  });
   it('builds geocoding queries from most to least precise', () => {
     expect(queryVariants('Arleux, Nord, Nord-Pas-de-Calais Picardie, France')).toEqual([
       'Arleux, Nord, Nord-Pas-de-Calais Picardie, France', 'Arleux, Nord, France', 'Arleux, France', 'Arleux',
