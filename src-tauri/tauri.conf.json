@@ -29,7 +29,13 @@
   },
   "bundle": {
     "active": true,
-    "targets": "all",
+    "targets": [
+      "nsis",
+      "dmg",
+      "app",
+      "appimage",
+      "deb"
+    ],
     "publisher": "Rootlet",
     "homepage": "https://github.com/rootlet-dev/Rootlet",
     "copyright": "Rootlet · licence MIT",

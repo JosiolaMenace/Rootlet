@@ -32,9 +32,9 @@ Rootlet s'ouvre dans la langue de votre ordinateur ou de votre téléphone, et e
 
 | Système | Fichier à télécharger | Installation |
 |---|---|---|
-| **Windows 10 / 11** | `Rootlet_x.y.z_x64-setup.exe` | Double-cliquez sur l'installeur, sans droits administrateur. Un fichier `.msi` est aussi proposé. |
+| **Windows 10 / 11** | `Rootlet_x.y.z_x64-setup.exe` | Double-cliquez sur l'installeur, sans droits administrateur. |
 | **macOS 10.15 et plus** (Intel et Apple Silicon) | `Rootlet_x.y.z_universal.dmg` | Ouvrez le `.dmg` et glissez Rootlet dans Applications. |
-| **Linux** | `.AppImage`, `.deb` ou `.rpm` | `.deb` pour Ubuntu et Debian, `.rpm` pour Fedora, ou l'AppImage à lancer directement. |
+| **Linux** | `.AppImage` ou `.deb` | L'AppImage fonctionne sur toutes les distributions ; `.deb` pour Ubuntu et Debian. |
 | **Sans installation** | `Rootlet.html` | Un seul fichier à ouvrir dans le navigateur, pratique sur un ordinateur où l'on ne peut rien installer. |
 
 👉 Tous les fichiers sont sur la page **[Dernière version](../../releases/latest)**.

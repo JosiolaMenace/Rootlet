@@ -2,21 +2,23 @@
 
 Rootlet is a **real desktop program** for Windows, macOS and Linux. Your trees are saved automatically as files in `Documents/Rootlet`.
 
-### Which file should I download?
+### ⬇️ Download
 
-| System | File |
+| Your computer | Download |
 |---|---|
-| **Windows 10 / 11** | `Rootlet_…_x64-setup.exe` (recommended) or `…_x64_en-US.msi` |
-| **macOS** (Intel and Apple Silicon) | `Rootlet_…_universal.dmg` |
-| **Linux** | `….AppImage`, `….deb` (Ubuntu, Debian) or `….rpm` (Fedora) |
-| **No installation** | `Rootlet.html`, to open in a browser |
+| **Windows** 10 / 11 | [**Download for Windows**](https://github.com/rootlet-dev/Rootlet/releases/download/v{{VERSION}}/Rootlet_{{VERSION}}_x64-setup.exe) |
+| **Mac** (Intel and Apple Silicon) | [**Download for Mac**](https://github.com/rootlet-dev/Rootlet/releases/download/v{{VERSION}}/Rootlet_{{VERSION}}_universal.dmg) |
+| **Linux** | [AppImage, any distribution](https://github.com/rootlet-dev/Rootlet/releases/download/v{{VERSION}}/Rootlet_{{VERSION}}_amd64.AppImage) · [.deb for Ubuntu and Debian](https://github.com/rootlet-dev/Rootlet/releases/download/v{{VERSION}}/Rootlet_{{VERSION}}_amd64.deb) |
+| No installation | [Rootlet.html](https://github.com/rootlet-dev/Rootlet/releases/download/v{{VERSION}}/Rootlet.html), opens in your browser |
+
+You only need one file. The others in the list below (`.sig`, `.tar.gz`, `latest.json`) are used by the automatic updates.
 
 > The installers are not digitally signed yet. On **Windows**, if "Windows protected your PC" appears, click **More info → Run anyway**. On **macOS**, **right-click → Open** the first time.
 
 ### New in 1.5: updates inside Rootlet
 - Rootlet can look for a new version each time it opens, if you agree (it asks once; change it anytime in the ☰ menu)
 - The ☰ menu shows an **Updates** box with your version, a refresh button and, when a new version is out, an **Update** button that downloads, installs and restarts Rootlet (Windows, macOS, Linux AppImage). Updates are signed: Rootlet only installs versions published by the project
-- Linux .deb/.rpm and the single-file version show a link to the new version
+- Linux .deb and the single-file version show a link to the new version
 - Map: the generations filter now counts the reference person (1 = the person, 2 = with parents, 3 = with grandparents)
 
 > Versions before 1.5 cannot update themselves: install 1.5 once by hand, the next ones will come through the app.
