@@ -260,6 +260,64 @@ fn focus_main(app: &AppHandle) {
     }
 }
 
+/// Whether the built-in updater is configured (signed update builds only).
+struct UpdaterOn(bool);
+
+/// Opens a page of the Rootlet repository in the default browser.
+#[tauri::command]
+fn open_url(url: String) -> Result<(), String> {
+    if !url.starts_with("https://github.com/rootlet-dev/Rootlet") {
+        return Err("URL non autorisée".into());
+    }
+    #[cfg(target_os = "windows")]
+    let mut cmd = {
+        let mut c = std::process::Command::new("rundll32");
+        c.args(["url.dll,FileProtocolHandler", &url]);
+        c
+    };
+    #[cfg(target_os = "macos")]
+    let mut cmd = {
+        let mut c = std::process::Command::new("open");
+        c.arg(&url);
+        c
+    };
+    #[cfg(all(unix, not(target_os = "macos")))]
+    let mut cmd = {
+        let mut c = std::process::Command::new("xdg-open");
+        c.arg(&url);
+        c
+    };
+    cmd.spawn().map_err(err)?;
+    Ok(())
+}
+
+/// Downloads and installs the latest signed release, then restarts Rootlet.
+/// Returns false when the built-in updater is not available, so the app opens the release page instead.
+#[tauri::command]
+async fn update_install(app: AppHandle) -> Result<bool, String> {
+    use tauri_plugin_updater::UpdaterExt;
+    if !app.state::<UpdaterOn>().0 {
+        return Ok(false);
+    }
+    let updater = app.updater().map_err(err)?;
+    let Some(update) = updater.check().await.map_err(err)? else {
+        return Ok(false);
+    };
+    let mut done: u64 = 0;
+    let h = app.clone();
+    update
+        .download_and_install(
+            move |chunk, total| {
+                done += chunk as u64;
+                let _ = h.emit("update-progress", (done, total));
+            },
+            || {},
+        )
+        .await
+        .map_err(err)?;
+    app.restart();
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     let args: Vec<String> = std::env::args().collect();
@@ -273,6 +331,23 @@ pub fn run() {
         }))
         .plugin(tauri_plugin_dialog::init())
         .manage(PendingFile(Mutex::new(initial)))
+        .setup(|app| {
+            // The updater is only configured in builds signed for updates (see tauri.updater.conf.json).
+            let on = app
+                .config()
+                .plugins
+                .0
+                .get("updater")
+                .and_then(|u| u.get("pubkey"))
+                .and_then(|k| k.as_str())
+                .map(|k| !k.trim().is_empty())
+                .unwrap_or(false);
+            if on {
+                app.handle().plugin(tauri_plugin_updater::Builder::new().build())?;
+            }
+            app.manage(UpdaterOn(on));
+            Ok(())
+        })
         .invoke_handler(tauri::generate_handler![
             library_dir,
             list_library,
@@ -281,7 +356,9 @@ pub fn run() {
             trash_library_file,
             save_file_dialog,
             reveal,
-            startup_file
+            startup_file,
+            open_url,
+            update_install
         ])
         .build(tauri::generate_context!())
         .expect("impossible de démarrer Rootlet");

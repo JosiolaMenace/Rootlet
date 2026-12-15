@@ -281,6 +281,12 @@ export function setView(v: View) {
   rememberView();
 }
 
+/** Writes pending changes (database, and the tree file on desktop). */
+export async function saveAll() {
+  await flush();
+  if (desk.isDesktop) await mirrorNow();
+}
+
 export async function boot() {
   try {
     await refreshTreeList();

@@ -15,7 +15,7 @@ const res = await build({
   outdir: 'out',
   legalComments: 'none',
   loader: { '.png': 'dataurl', '.svg': 'dataurl' },
-  define: { 'process.env.NODE_ENV': prod ? '"production"' : '"development"' },
+  define: { 'process.env.NODE_ENV': prod ? '"production"' : '"development"', __APP_VERSION__: JSON.stringify(JSON.parse(readFileSync('package.json', 'utf8')).version) },
 });
 const js = res.outputFiles.find((f) => f.path.endsWith('.js')).text;
 const css = res.outputFiles.find((f) => f.path.endsWith('.css'))?.text ?? '';

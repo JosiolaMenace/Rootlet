@@ -38,7 +38,7 @@ export function Modal({ title, children, footer, wide, onClose, icon }: { title:
   );
 }
 
-export interface MenuItem { label: string; lead?: ComponentChildren; icon?: string; onClick?: () => void; danger?: boolean; sep?: boolean; header?: boolean; disabled?: boolean }
+export interface MenuItem { label: string; node?: ComponentChildren; lead?: ComponentChildren; icon?: string; onClick?: () => void; danger?: boolean; sep?: boolean; header?: boolean; disabled?: boolean }
 
 /** Simple positioned menu anchored to a DOMRect. */
 export function PopMenu({ anchor, items, onClose, align = 'left' }: { anchor: DOMRect; items: MenuItem[]; onClose: () => void; align?: 'left' | 'right' }) {
@@ -63,7 +63,7 @@ export function PopMenu({ anchor, items, onClose, align = 'left' }: { anchor: DO
   }, []);
   return (
     <div class="menu" ref={ref} style={pos}>
-      {items.map((it, i) => it.sep ? <hr key={i} /> : it.header ? <div class="mh" key={i}>{it.label}</div> : (
+      {items.map((it, i) => it.sep ? <hr key={i} /> : it.node ? <div key={i}>{it.node}</div> : it.header ? <div class="mh" key={i}>{it.label}</div> : (
         <button key={i} class={it.danger ? 'danger' : ''} disabled={it.disabled} onClick={() => { onClose(); it.onClick?.(); }}>
           {it.lead}{it.icon && <Icon name={it.icon} />}{it.label}
         </button>

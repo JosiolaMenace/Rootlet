@@ -788,5 +788,22 @@
  "A4 paysage": "A4 orizzontale",
  "A4 portrait": "A4 verticale",
  "A3 paysage": "A3 orizzontale",
- "Fichier vectoriel à retoucher dans Illustrator, Figma ou Inkscape. Avec le style épuré, la carte elle-même est vectorielle et ses couleurs se modifient.": "File vettoriale da ritoccare in Illustrator, Figma o Inkscape. Con lo stile essenziale anche la mappa è vettoriale e i suoi colori si possono cambiare."
+ "Fichier vectoriel à retoucher dans Illustrator, Figma ou Inkscape. Avec le style épuré, la carte elle-même est vectorielle et ses couleurs se modifient.": "File vettoriale da ritoccare in Illustrator, Figma o Inkscape. Con lo stile essenziale anche la mappa è vettoriale e i suoi colori si possono cambiare.",
+ "La version {0} est disponible.": "La versione {0} è disponibile.",
+ "La version web se met à jour toute seule.": "La versione web si aggiorna da sola.",
+ "Mettre à jour": "Aggiorna",
+ "Mises à jour": "Aggiornamenti",
+ "Non merci": "No, grazie",
+ "Oui, vérifier": "Sì, controlla",
+ "Pas encore vérifié depuis l'ouverture.": "Non ancora controllato dall'apertura.",
+ "Préparation de la mise à jour…": "Preparazione dell'aggiornamento…",
+ "Recherche d'une nouvelle version…": "Ricerca di una nuova versione…",
+ "Rechercher automatiquement les nouvelles versions de Rootlet à chaque ouverture ?": "Cercare automaticamente le nuove versioni di Rootlet a ogni apertura?",
+ "Rechercher maintenant": "Controlla ora",
+ "Rootlet demande seulement à GitHub le numéro de la dernière version. Vos arbres ne quittent jamais votre ordinateur. Vous pourrez changer d'avis dans le menu ☰.": "Rootlet chiede a GitHub solo il numero dell'ultima versione. I tuoi alberi non lasciano mai il tuo computer. Potrai cambiare idea nel menu ☰.",
+ "Rootlet est à jour.": "Rootlet è aggiornato.",
+ "Téléchargement… {0} %": "Download… {0} %",
+ "Télécharger la nouvelle version": "Scarica la nuova versione",
+ "Vérification impossible : êtes-vous connecté à Internet ?": "Controllo impossibile: sei connesso a Internet?",
+ "Vérifier à chaque ouverture": "Controlla a ogni apertura"
 }

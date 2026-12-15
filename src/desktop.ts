@@ -56,3 +56,16 @@ export function beforeClose(fn: () => Promise<void>) {
 export function fileNameOf(path: string) {
   return path.split(/[\\/]/).pop() ?? path;
 }
+
+/** Opens a page of the Rootlet repository in the default browser. */
+export const openUrl = (url: string) => invoke<void>('open_url', { url });
+
+/** Downloads and installs the latest signed update, then restarts. Resolves false when the built-in updater is not available. */
+export const updateInstall = () => invoke<boolean>('update_install');
+
+export function onUpdateProgress(cb: (done: number, total: number) => void): () => void {
+  if (!T) return () => {};
+  let un: (() => void) | null = null; let stopped = false;
+  void T.event.listen('update-progress', (e: { payload: [number, number | null] }) => cb(e.payload[0], e.payload[1] ?? 0)).then((f: () => void) => { if (stopped) f(); else un = f; });
+  return () => { stopped = true; un?.(); };
+}

@@ -41,6 +41,10 @@ Rootlet s'ouvre dans la langue de votre ordinateur ou de votre téléphone, et e
 
 > Les installeurs ne sont pas encore signés numériquement. Windows peut afficher « Windows a protégé votre ordinateur » : cliquez sur **Informations complémentaires**, puis **Exécuter quand même**. Sur macOS, faites un **clic droit sur Rootlet → Ouvrir** la première fois, ou allez dans Réglages → Confidentialité et sécurité → **Ouvrir quand même**.
 
+## Mises à jour
+
+Rootlet demande une fois s'il peut rechercher une nouvelle version à chaque ouverture. Le menu ☰ contient un encart **Mises à jour** : votre version, un bouton pour vérifier à nouveau, et un bouton **Mettre à jour** quand une nouvelle version est sortie. Sous Windows, macOS et Linux (AppImage), la mise à jour se télécharge, s'installe et relance Rootlet ; les mises à jour sont signées, donc seules les versions publiées par le projet sont installées. La seule requête envoyée est adressée à GitHub, pour lire le numéro de la dernière version.
+
 ## Vos arbres sont des fichiers, sur votre ordinateur
 
 - Chaque arbre est **enregistré automatiquement** dans `Documents/Rootlet/Trees` (ou `Arbres` si vous utilisiez déjà Rootlet), sous la forme d'un fichier `.rootlet` qui contient aussi les photos.

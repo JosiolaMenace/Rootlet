@@ -788,5 +788,22 @@
  "A4 paysage": "A4 horizontal",
  "A4 portrait": "A4 vertical",
  "A3 paysage": "A3 horizontal",
- "Fichier vectoriel à retoucher dans Illustrator, Figma ou Inkscape. Avec le style épuré, la carte elle-même est vectorielle et ses couleurs se modifient.": "Archivo vectorial para retocar en Illustrator, Figma o Inkscape. Con el estilo sencillo, el propio mapa es vectorial y sus colores se pueden cambiar."
+ "Fichier vectoriel à retoucher dans Illustrator, Figma ou Inkscape. Avec le style épuré, la carte elle-même est vectorielle et ses couleurs se modifient.": "Archivo vectorial para retocar en Illustrator, Figma o Inkscape. Con el estilo sencillo, el propio mapa es vectorial y sus colores se pueden cambiar.",
+ "La version {0} est disponible.": "La versión {0} está disponible.",
+ "La version web se met à jour toute seule.": "La versión web se actualiza sola.",
+ "Mettre à jour": "Actualizar",
+ "Mises à jour": "Actualizaciones",
+ "Non merci": "No, gracias",
+ "Oui, vérifier": "Sí, comprobar",
+ "Pas encore vérifié depuis l'ouverture.": "Aún no comprobado desde la apertura.",
+ "Préparation de la mise à jour…": "Preparando la actualización…",
+ "Recherche d'une nouvelle version…": "Buscando una nueva versión…",
+ "Rechercher automatiquement les nouvelles versions de Rootlet à chaque ouverture ?": "¿Buscar automáticamente nuevas versiones de Rootlet cada vez que se abra?",
+ "Rechercher maintenant": "Comprobar ahora",
+ "Rootlet demande seulement à GitHub le numéro de la dernière version. Vos arbres ne quittent jamais votre ordinateur. Vous pourrez changer d'avis dans le menu ☰.": "Rootlet solo pregunta a GitHub el número de la última versión. Sus árboles nunca salen de su ordenador. Podrá cambiar de opinión en el menú ☰.",
+ "Rootlet est à jour.": "Rootlet está actualizado.",
+ "Téléchargement… {0} %": "Descargando… {0} %",
+ "Télécharger la nouvelle version": "Descargar la nueva versión",
+ "Vérification impossible : êtes-vous connecté à Internet ?": "No se pudo comprobar: ¿está conectado a Internet?",
+ "Vérifier à chaque ouverture": "Comprobar en cada apertura"
 }

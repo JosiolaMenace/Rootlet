@@ -189,7 +189,8 @@ export function SettingsDrawer() {
   );
 }
 void DEFAULTS;
-export const VERSION = '1.0.0';
+import { APP_VERSION as VERSION } from '../update';
+export { VERSION };
 
 export function HelpDialog() {
   const K = ({ k }: { k: string }) => <kbd>{k}</kbd>;

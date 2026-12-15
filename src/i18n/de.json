@@ -788,5 +788,22 @@
  "A4 paysage": "A4 quer",
  "A4 portrait": "A4 hoch",
  "A3 paysage": "A3 quer",
- "Fichier vectoriel à retoucher dans Illustrator, Figma ou Inkscape. Avec le style épuré, la carte elle-même est vectorielle et ses couleurs se modifient.": "Vektordatei zum Bearbeiten in Illustrator, Figma oder Inkscape. Im schlichten Stil ist auch die Karte selbst vektoriell und ihre Farben lassen sich ändern."
+ "Fichier vectoriel à retoucher dans Illustrator, Figma ou Inkscape. Avec le style épuré, la carte elle-même est vectorielle et ses couleurs se modifient.": "Vektordatei zum Bearbeiten in Illustrator, Figma oder Inkscape. Im schlichten Stil ist auch die Karte selbst vektoriell und ihre Farben lassen sich ändern.",
+ "La version {0} est disponible.": "Version {0} ist verfügbar.",
+ "La version web se met à jour toute seule.": "Die Webversion aktualisiert sich selbst.",
+ "Mettre à jour": "Aktualisieren",
+ "Mises à jour": "Updates",
+ "Non merci": "Nein danke",
+ "Oui, vérifier": "Ja, prüfen",
+ "Pas encore vérifié depuis l'ouverture.": "Seit dem Öffnen noch nicht geprüft.",
+ "Préparation de la mise à jour…": "Update wird vorbereitet…",
+ "Recherche d'une nouvelle version…": "Suche nach einer neuen Version…",
+ "Rechercher automatiquement les nouvelles versions de Rootlet à chaque ouverture ?": "Bei jedem Öffnen automatisch nach neuen Rootlet-Versionen suchen?",
+ "Rechercher maintenant": "Jetzt prüfen",
+ "Rootlet demande seulement à GitHub le numéro de la dernière version. Vos arbres ne quittent jamais votre ordinateur. Vous pourrez changer d'avis dans le menu ☰.": "Rootlet fragt GitHub nur nach der Nummer der neuesten Version. Ihre Stammbäume verlassen nie Ihren Computer. Sie können das im Menü ☰ jederzeit ändern.",
+ "Rootlet est à jour.": "Rootlet ist auf dem neuesten Stand.",
+ "Téléchargement… {0} %": "Download… {0} %",
+ "Télécharger la nouvelle version": "Neue Version herunterladen",
+ "Vérification impossible : êtes-vous connecté à Internet ?": "Prüfung nicht möglich: Sind Sie mit dem Internet verbunden?",
+ "Vérifier à chaque ouverture": "Bei jedem Öffnen prüfen"
 }

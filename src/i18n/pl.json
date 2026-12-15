@@ -788,5 +788,22 @@
  "A4 paysage": "A4 poziomo",
  "A4 portrait": "A4 pionowo",
  "A3 paysage": "A3 poziomo",
- "Fichier vectoriel à retoucher dans Illustrator, Figma ou Inkscape. Avec le style épuré, la carte elle-même est vectorielle et ses couleurs se modifient.": "Plik wektorowy do edycji w Illustratorze, Figmie lub Inkscape. W stylu prostym sama mapa też jest wektorowa i można zmieniać jej kolory."
+ "Fichier vectoriel à retoucher dans Illustrator, Figma ou Inkscape. Avec le style épuré, la carte elle-même est vectorielle et ses couleurs se modifient.": "Plik wektorowy do edycji w Illustratorze, Figmie lub Inkscape. W stylu prostym sama mapa też jest wektorowa i można zmieniać jej kolory.",
+ "La version {0} est disponible.": "Dostępna jest wersja {0}.",
+ "La version web se met à jour toute seule.": "Wersja internetowa aktualizuje się sama.",
+ "Mettre à jour": "Aktualizuj",
+ "Mises à jour": "Aktualizacje",
+ "Non merci": "Nie, dziękuję",
+ "Oui, vérifier": "Tak, sprawdzaj",
+ "Pas encore vérifié depuis l'ouverture.": "Jeszcze nie sprawdzono od uruchomienia.",
+ "Préparation de la mise à jour…": "Przygotowywanie aktualizacji…",
+ "Recherche d'une nouvelle version…": "Szukanie nowej wersji…",
+ "Rechercher automatiquement les nouvelles versions de Rootlet à chaque ouverture ?": "Czy automatycznie szukać nowych wersji Rootlet przy każdym uruchomieniu?",
+ "Rechercher maintenant": "Sprawdź teraz",
+ "Rootlet demande seulement à GitHub le numéro de la dernière version. Vos arbres ne quittent jamais votre ordinateur. Vous pourrez changer d'avis dans le menu ☰.": "Rootlet pyta GitHub tylko o numer najnowszej wersji. Twoje drzewa nigdy nie opuszczają komputera. Możesz zmienić zdanie w menu ☰.",
+ "Rootlet est à jour.": "Rootlet jest aktualny.",
+ "Téléchargement… {0} %": "Pobieranie… {0} %",
+ "Télécharger la nouvelle version": "Pobierz nową wersję",
+ "Vérification impossible : êtes-vous connecté à Internet ?": "Nie można sprawdzić: czy masz połączenie z Internetem?",
+ "Vérifier à chaque ouverture": "Sprawdzaj przy każdym uruchomieniu"
 }

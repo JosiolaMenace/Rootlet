@@ -20,6 +20,8 @@ import { Lightbox } from './photos';
 import { MapPrintDialog, MapView, PlaceEditDialog } from './mapview';
 import { tr, trn, fmtNum, fmtDay, LANGS, currentLang, savedLang, setLang } from '../i18n';
 import { Flag, LangPicker } from './flags';
+import { UpdateBox, UpdateConsent } from './updates';
+import { initUpdates, upd } from '../update';
 
 const VIEWS: [View, string, string][] = [
   ['family', 'family', tr('Famille')], ['pedigree', 'pedigree', tr('Ascendance')], ['descendants', 'desc', tr('Descendance')],
@@ -192,7 +194,9 @@ function Header() {
           ] : []),
           { label: tr('Paramètres'), icon: 'settings', onClick: () => { settingsOpen.value = true; } },
           { label: tr('Aide et raccourcis'), icon: 'keyboard', onClick: () => openModal({ type: 'help' }) },
-        ], 'right')}><Icon name="menu" /></button>
+          { sep: true, label: '' },
+          { label: '', node: <UpdateBox /> },
+        ], 'right')}><Icon name="menu" />{upd.value.status === 'available' && <span class="upd-dot" />}</button>
       </div>
       {menu.node}
     </header>
@@ -291,6 +295,7 @@ export function App() {
   void version.value; void settingsVer.value;
   const [dragging, setDragging] = useState(false);
   useEffect(() => { applyTheme(); }, [settingsVer.value]);
+  useEffect(() => { initUpdates(); }, []);
   useEffect(() => {
     const mq = window.matchMedia('(prefers-color-scheme: dark)');
     const f = () => applyTheme();
@@ -336,6 +341,7 @@ export function App() {
     <>
       <Header />
       {body}
+      <UpdateConsent />
       <Modals />
       {settingsOpen.value && <SettingsDrawer />}
       <div class="toasts" aria-live="polite">

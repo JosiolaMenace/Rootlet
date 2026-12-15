@@ -1,0 +1,10 @@
+{
+  "bundle": { "createUpdaterArtifacts": true },
+  "plugins": {
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDhERDVDNTAwM0IyMERCREMKUldUYzJ5QTdBTVhWalJ2NHBpY3R0N2ZBWTB1NmlxMzFvODNYY3NmYmdtR2JabXBIb3VjNVJXVmoK",
+      "endpoints": ["https://github.com/rootlet-dev/Rootlet/releases/latest/download/latest.json"],
+      "windows": { "installMode": "passive" }
+    }
+  }
+}

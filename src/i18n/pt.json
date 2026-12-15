@@ -788,5 +788,22 @@
  "A4 paysage": "A4 horizontal",
  "A4 portrait": "A4 vertical",
  "A3 paysage": "A3 horizontal",
- "Fichier vectoriel à retoucher dans Illustrator, Figma ou Inkscape. Avec le style épuré, la carte elle-même est vectorielle et ses couleurs se modifient.": "Ficheiro vetorial para editar no Illustrator, Figma ou Inkscape. Com o estilo simples, o próprio mapa é vetorial e as suas cores podem ser alteradas."
+ "Fichier vectoriel à retoucher dans Illustrator, Figma ou Inkscape. Avec le style épuré, la carte elle-même est vectorielle et ses couleurs se modifient.": "Ficheiro vetorial para editar no Illustrator, Figma ou Inkscape. Com o estilo simples, o próprio mapa é vetorial e as suas cores podem ser alteradas.",
+ "La version {0} est disponible.": "A versão {0} está disponível.",
+ "La version web se met à jour toute seule.": "A versão web atualiza-se sozinha.",
+ "Mettre à jour": "Atualizar",
+ "Mises à jour": "Atualizações",
+ "Non merci": "Não, obrigado",
+ "Oui, vérifier": "Sim, verificar",
+ "Pas encore vérifié depuis l'ouverture.": "Ainda não verificado desde a abertura.",
+ "Préparation de la mise à jour…": "A preparar a atualização…",
+ "Recherche d'une nouvelle version…": "A procurar uma nova versão…",
+ "Rechercher automatiquement les nouvelles versions de Rootlet à chaque ouverture ?": "Procurar automaticamente novas versões do Rootlet sempre que abrir?",
+ "Rechercher maintenant": "Verificar agora",
+ "Rootlet demande seulement à GitHub le numéro de la dernière version. Vos arbres ne quittent jamais votre ordinateur. Vous pourrez changer d'avis dans le menu ☰.": "O Rootlet só pergunta ao GitHub o número da versão mais recente. As suas árvores nunca saem do seu computador. Pode mudar de ideias no menu ☰.",
+ "Rootlet est à jour.": "O Rootlet está atualizado.",
+ "Téléchargement… {0} %": "A transferir… {0} %",
+ "Télécharger la nouvelle version": "Transferir a nova versão",
+ "Vérification impossible : êtes-vous connecté à Internet ?": "Não foi possível verificar: está ligado à Internet?",
+ "Vérifier à chaque ouverture": "Verificar sempre que abrir"
 }

@@ -788,5 +788,22 @@
  "A4 paysage": "A4 landscape",
  "A4 portrait": "A4 portrait",
  "A3 paysage": "A3 landscape",
- "Fichier vectoriel à retoucher dans Illustrator, Figma ou Inkscape. Avec le style épuré, la carte elle-même est vectorielle et ses couleurs se modifient.": "Vector file to edit in Illustrator, Figma or Inkscape. With the clean style, the map itself is vector and its colours can be changed."
+ "Fichier vectoriel à retoucher dans Illustrator, Figma ou Inkscape. Avec le style épuré, la carte elle-même est vectorielle et ses couleurs se modifient.": "Vector file to edit in Illustrator, Figma or Inkscape. With the clean style, the map itself is vector and its colours can be changed.",
+ "La version {0} est disponible.": "Version {0} is available.",
+ "La version web se met à jour toute seule.": "The web version updates itself.",
+ "Mettre à jour": "Update",
+ "Mises à jour": "Updates",
+ "Non merci": "No thanks",
+ "Oui, vérifier": "Yes, check",
+ "Pas encore vérifié depuis l'ouverture.": "Not checked yet since opening.",
+ "Préparation de la mise à jour…": "Preparing the update…",
+ "Recherche d'une nouvelle version…": "Looking for a new version…",
+ "Rechercher automatiquement les nouvelles versions de Rootlet à chaque ouverture ?": "Automatically look for new versions of Rootlet each time it opens?",
+ "Rechercher maintenant": "Check now",
+ "Rootlet demande seulement à GitHub le numéro de la dernière version. Vos arbres ne quittent jamais votre ordinateur. Vous pourrez changer d'avis dans le menu ☰.": "Rootlet only asks GitHub for the number of the latest version. Your trees never leave your computer. You can change your mind in the ☰ menu.",
+ "Rootlet est à jour.": "Rootlet is up to date.",
+ "Téléchargement… {0} %": "Downloading… {0} %",
+ "Télécharger la nouvelle version": "Download the new version",
+ "Vérification impossible : êtes-vous connecté à Internet ?": "Could not check: are you connected to the Internet?",
+ "Vérifier à chaque ouverture": "Check each time Rootlet opens"
 }

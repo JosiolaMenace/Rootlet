@@ -41,6 +41,10 @@ Rootlet opens in the language of your computer or phone, and falls back to Engli
 
 > The installers are not digitally signed yet. Windows may show "Windows protected your PC": click **More info**, then **Run anyway**. On macOS, **right-click Rootlet → Open** the first time, or go to System Settings → Privacy & Security → **Open Anyway**.
 
+## Updates
+
+Rootlet asks once whether it may look for a new version each time it opens. The ☰ menu has an **Updates** box: your version, a refresh button, and an **Update** button when a new version is out. On Windows, macOS and the Linux AppImage the update downloads, installs and restarts Rootlet; updates are signed, so only versions published by the project are installed. The only request made is to GitHub, to read the number of the latest version.
+
 ## Your trees are files, on your computer
 
 - Each tree is **saved automatically** in `Documents/Rootlet/Trees` (or `Arbres` for libraries created by earlier versions) as a `.rootlet` file that also contains the photos.
