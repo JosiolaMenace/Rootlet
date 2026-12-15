@@ -13,6 +13,12 @@ Rootlet is a **real desktop program** for Windows, macOS and Linux. Your trees a
 
 > The installers are not digitally signed yet. On **Windows**, if "Windows protected your PC" appears, click **More info → Run anyway**. On **macOS**, **right-click → Open** the first time.
 
+### New in 1.4.1: editable SVG maps
+- The map print dialog exports **SVG**, sized to the paper format (A4 or A3)
+- In the clean style the map itself is vector: water, rivers, borders, roads and place names are shapes and text in named layers, so every colour can be changed in Illustrator, Figma or Inkscape
+- Satellite and street backgrounds and the heatmap are images embedded in the file (no more missing links in Illustrator)
+- Print / PDF now prints the SVG: names, pins and legend stay sharp and selectable
+
 ### New in 1.4: verified sources ✓
 - Cite sources on every fact, with their quality (GEDCOM `QUAY`: direct evidence, indirect evidence, questionable, unreliable)
 - A discreet mark shows facts **validated by you** or **verified by AI**, and Tools → Verified sources lists the AI-verified facts to validate in one click
@@ -39,4 +45,4 @@ Rootlet is a **real desktop program** for Windows, macOS and Linux. Your trees a
 
 ---
 
-**En français :** nouveauté de la 1.4, les sources vérifiées : chaque fait peut citer ses sources et porter une marque « validé par vous » ou « vérifié par IA », qui voyage dans les fichiers GEDCOM et que les agents IA savent poser. Depuis la 1.3, Rootlet est disponible en 7 langues (anglais, français, espagnol, allemand, italien, portugais, polonais). Il suit la langue de votre appareil et se change avec le bouton drapeau. Les dates, les liens de parenté et les impressions suivent la langue choisie.
+**En français :** la 1.4.1 exporte la carte en SVG modifiable (au style épuré, la carte elle-même est vectorielle, en calques nommés). Nouveauté de la 1.4, les sources vérifiées : chaque fait peut citer ses sources et porter une marque « validé par vous » ou « vérifié par IA », qui voyage dans les fichiers GEDCOM et que les agents IA savent poser. Depuis la 1.3, Rootlet est disponible en 7 langues (anglais, français, espagnol, allemand, italien, portugais, polonais). Il suit la langue de votre appareil et se change avec le bouton drapeau. Les dates, les liens de parenté et les impressions suivent la langue choisie.
