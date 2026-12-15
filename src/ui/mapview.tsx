@@ -10,7 +10,7 @@ import { eventLabel } from '../model/events';
 import { formatDate } from '../model/dates';
 import { Avatar, Check, Field, Modal, Seg } from './common';
 import { Icon } from './icons';
-import { renderMap, tileSource, type BaseStyle } from '../charts/mapprint';
+import { renderMap, renderMapSvg, tileSource, type BaseStyle, type PrintOptions } from '../charts/mapprint';
 import type { PlaceGeo } from '../model/types';
 import { tr, trn, trj } from '../i18n';
 
@@ -391,6 +391,8 @@ export function PlaceEditDialog({ place }: { place: string }) {
 }
 
 const FORMATS = { a4l: ['A4 paysage', 3508, 2480, 'A4 landscape'], a4p: ['A4 portrait', 2480, 3508, 'A4 portrait'], a3l: ['A3 paysage', 4961, 3508, 'A3 landscape'] } as const;
+/** Paper size of each format, used as the physical size of the SVG file. */
+const PAPER: Record<keyof typeof FORMATS, [string, string]> = { a4l: ['297mm', '210mm'], a4p: ['210mm', '297mm'], a3l: ['420mm', '297mm'] };
 
 /** Print / export the map in "épuré" or "satellite" style. */
 export function MapPrintDialog() {
@@ -433,11 +435,24 @@ export function MapPrintDialog() {
     } finally { setBusy(null); }
   };
   useEffect(() => { void build(); }, [style, fmt, pins, heat, mig, legend]);
-  const doPrint = () => {
+  const opts = (w: number, h: number): PrintOptions => ({ width: w, height: h, bounds, style, spots: res.spots, migrations: res.migrations, pins, heat, showMigrations: mig, title, subtitle, legend, cats: p.cats });
+  const fileBase = (title || tr('Carte de la famille')).replace(/[\\/:*?"<>|&#']+/g, ' ').trim();
+  const doPrint = async () => {
     if (!img) return;
+    // Printed from the SVG: pins, names, title and legend stay sharp vectors in the PDF.
+    setBusy(tr('Préparation de la carte…'));
+    let svg: string;
+    try {
+      const [, w, h] = FORMATS[fmt];
+      svg = await renderMapSvg(opts(w / 2, h / 2), ['100%', '100%']);
+    } catch (e) {
+      console.error(e);
+      toast(tr('L\'export de la carte a échoué.'), { kind: 'err' });
+      return;
+    } finally { setBusy(null); }
     const area = document.createElement('div');
     area.className = 'print-area';
-    area.innerHTML = `<img src="${img}" style="width:100%;height:100%;object-fit:contain">`;
+    area.innerHTML = svg;
     const st = document.createElement('style');
     const [, , , page] = FORMATS[fmt];
     st.textContent = `@page { size: ${page}; margin: 6mm; } @media print { .print-area { display: block !important; width: 100%; height: ${fmt === 'a4p' ? '284mm' : fmt === 'a3l' ? '284mm' : '197mm'}; } } @media screen { .print-area { display: none; } }`;
@@ -449,9 +464,17 @@ export function MapPrintDialog() {
     setBusy(tr('Génération en haute définition…'));
     try {
       const [, w, h] = FORMATS[fmt];
-      const c = await renderMap({ width: w, height: h, bounds, style, spots: res.spots, migrations: res.migrations, pins, heat, showMigrations: mig, title, subtitle, legend, cats: p.cats });
+      const c = await renderMap(opts(w, h));
       const blob: Blob = await new Promise((r, j) => c.toBlob((b) => (b ? r(b) : j(new Error('png'))), 'image/png'));
-      await download(`${(title || 'carte').replace(/[\\/:*?"<>|&#']+/g, ' ').trim()}.png`, blob, 'image/png', tr('Carte enregistrée'));
+      await download(`${fileBase}.png`, blob, 'image/png', tr('Carte enregistrée'));
+    } catch (e) { console.error(e); toast(tr('L\'export de la carte a échoué.'), { kind: 'err' }); } finally { setBusy(null); }
+  };
+  const exportSvg = async () => {
+    setBusy(tr('Génération en haute définition…'));
+    try {
+      const [, w, h] = FORMATS[fmt];
+      const svg = await renderMapSvg(opts(w, h), PAPER[fmt]);
+      await download(`${fileBase}.svg`, svg, 'image/svg+xml', tr('Fichier SVG enregistré'));
     } catch (e) { console.error(e); toast(tr('L\'export de la carte a échoué.'), { kind: 'err' }); } finally { setBusy(null); }
   };
   void tileSource;
@@ -460,7 +483,8 @@ export function MapPrintDialog() {
       <span class="muted" style={{ fontSize: 12.5 }}>{trn(res.spots.length, '{0} lieu', '{0} lieux')} · {trn(res.refs, '{0} événement', '{0} événements')}</span>
       <div class="grow" />
       <button class="btn" disabled={!!busy} onClick={() => void exportPng()}><Icon name="image" />{tr('PNG haute définition')}</button>
-      <button class="btn primary" disabled={!img || !!busy} onClick={doPrint}><Icon name="print" />{tr('Imprimer / PDF')}</button>
+      <button class="btn" disabled={!!busy} title={tr('Image vectorielle : noms, épingles et légende restent nets à toutes les tailles')} onClick={() => void exportSvg()}><Icon name="download" />SVG</button>
+      <button class="btn primary" disabled={!img || !!busy} onClick={() => void doPrint()}><Icon name="print" />{tr('Imprimer / PDF')}</button>
     </>}>
       <div class="modal-b">
         <div class="charts-layout" style={{ gridTemplateColumns: '280px 1fr' }}>
@@ -475,7 +499,7 @@ export function MapPrintDialog() {
             </Field>
             <Field label={tr('Format')}>
               <select class="select" value={fmt} onChange={(e) => setFmt((e.target as HTMLSelectElement).value as any)}>
-                {Object.entries(FORMATS).map(([k, v]) => <option value={k}>{v[0]}</option>)}
+                {Object.entries(FORMATS).map(([k, v]) => <option value={k}>{tr(v[0])}</option>)}
               </select>
             </Field>
             <Field label={tr('Titre')}><input class="input" value={title} onInput={(e) => setTitle((e.target as HTMLInputElement).value)} onBlur={() => void build()} /></Field>
