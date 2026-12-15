@@ -87,3 +87,23 @@ describe('layouts on a large tree', () => {
     console.log('20 searches ms', (performance.now() - t0).toFixed(0));
   });
 });
+
+describe('generation counts include the person', () => {
+  it('1 = the person alone, 2 = with parents or children', async () => {
+    const { levelsBeyond } = await import('../src/model/settings');
+    const d = generateTree(6, 42);
+    const id = [...d.persons.values()].find((p) => {
+      const kids = [...d.families.values()].some((f) => f.husb === p.id || f.wife === p.id ? f.children.length > 0 : false);
+      const parents = [...d.families.values()].some((f) => f.children.includes(p.id) && (f.husb || f.wife));
+      return kids && parents;
+    })!.id;
+    const opts = { siblings: false, ancestorSiblings: 0, collateral: 0, cousins: 0, placeholders: false };
+    const rows = (l: Layout) => new Set(l.nodes.filter((n) => n.kind === 'person').map((n) => Math.round(n.y))).size;
+    expect(rows(familyLayout(d, id, { ...opts, up: levelsBeyond(1), down: levelsBeyond(1) }))).toBe(1);
+    expect(rows(familyLayout(d, id, { ...opts, up: levelsBeyond(2), down: levelsBeyond(1) }))).toBe(2);
+    expect(rows(familyLayout(d, id, { ...opts, up: levelsBeyond(1), down: levelsBeyond(2) }))).toBe(2);
+    expect(rows(pedigreeLayout(d, id, levelsBeyond(1), false))).toBeGreaterThan(0);
+    expect(new Set(pedigreeLayout(d, id, levelsBeyond(2), false).nodes.map((n) => n.gen)).size).toBe(2);
+    expect(levelsBeyond(0)).toBe(Infinity);
+  });
+});

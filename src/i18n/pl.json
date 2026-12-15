@@ -805,5 +805,13 @@
  "Téléchargement… {0} %": "Pobieranie… {0} %",
  "Télécharger la nouvelle version": "Pobierz nową wersję",
  "Vérification impossible : êtes-vous connecté à Internet ?": "Nie można sprawdzić: czy masz połączenie z Internetem?",
- "Vérifier à chaque ouverture": "Sprawdzaj przy każdym uruchomieniu"
+ "Vérifier à chaque ouverture": "Sprawdzaj przy każdym uruchomieniu",
+ "Avec ses enfants": "Z dziećmi",
+ "Avec ses parents": "Z rodzicami",
+ "Générations vers les ancêtres": "Pokolenia w górę (przodkowie)",
+ "Générations vers les descendants": "Pokolenia w dół (potomkowie)",
+ "Jusqu'aux arrière-petits-enfants": "Do prawnuków",
+ "Jusqu'aux petits-enfants": "Do wnuków",
+ "La personne seule": "Tylko ta osoba",
+ "{0} générations, la personne comprise": "{0} pokoleń, wliczając tę osobę"
 }

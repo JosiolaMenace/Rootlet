@@ -805,5 +805,13 @@
  "Téléchargement… {0} %": "A transferir… {0} %",
  "Télécharger la nouvelle version": "Transferir a nova versão",
  "Vérification impossible : êtes-vous connecté à Internet ?": "Não foi possível verificar: está ligado à Internet?",
- "Vérifier à chaque ouverture": "Verificar sempre que abrir"
+ "Vérifier à chaque ouverture": "Verificar sempre que abrir",
+ "Avec ses enfants": "Com os filhos",
+ "Avec ses parents": "Com os pais",
+ "Générations vers les ancêtres": "Gerações para cima (antepassados)",
+ "Générations vers les descendants": "Gerações para baixo (descendentes)",
+ "Jusqu'aux arrière-petits-enfants": "Até os bisnetos",
+ "Jusqu'aux petits-enfants": "Até os netos",
+ "La personne seule": "Apenas a pessoa",
+ "{0} générations, la personne comprise": "{0} gerações, incluindo a pessoa"
 }

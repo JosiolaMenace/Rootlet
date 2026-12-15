@@ -805,5 +805,13 @@
  "Téléchargement… {0} %": "Downloading… {0} %",
  "Télécharger la nouvelle version": "Download the new version",
  "Vérification impossible : êtes-vous connecté à Internet ?": "Could not check: are you connected to the Internet?",
- "Vérifier à chaque ouverture": "Check each time Rootlet opens"
+ "Vérifier à chaque ouverture": "Check each time Rootlet opens",
+ "Avec ses enfants": "With their children",
+ "Avec ses parents": "With their parents",
+ "Générations vers les ancêtres": "Generations up (ancestors)",
+ "Générations vers les descendants": "Generations down (descendants)",
+ "Jusqu'aux arrière-petits-enfants": "Up to great-grandchildren",
+ "Jusqu'aux petits-enfants": "Up to grandchildren",
+ "La personne seule": "The person alone",
+ "{0} générations, la personne comprise": "{0} generations, the person included"
 }

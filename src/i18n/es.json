@@ -805,5 +805,13 @@
  "Téléchargement… {0} %": "Descargando… {0} %",
  "Télécharger la nouvelle version": "Descargar la nueva versión",
  "Vérification impossible : êtes-vous connecté à Internet ?": "No se pudo comprobar: ¿está conectado a Internet?",
- "Vérifier à chaque ouverture": "Comprobar en cada apertura"
+ "Vérifier à chaque ouverture": "Comprobar en cada apertura",
+ "Avec ses enfants": "Con sus hijos",
+ "Avec ses parents": "Con sus padres",
+ "Générations vers les ancêtres": "Generaciones hacia arriba (antepasados)",
+ "Générations vers les descendants": "Generaciones hacia abajo (descendientes)",
+ "Jusqu'aux arrière-petits-enfants": "Hasta los bisnietos",
+ "Jusqu'aux petits-enfants": "Hasta los nietos",
+ "La personne seule": "Solo la persona",
+ "{0} générations, la personne comprise": "{0} generaciones, incluida la persona"
 }

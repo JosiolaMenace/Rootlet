@@ -805,5 +805,13 @@
  "Téléchargement… {0} %": "Download… {0} %",
  "Télécharger la nouvelle version": "Scarica la nuova versione",
  "Vérification impossible : êtes-vous connecté à Internet ?": "Controllo impossibile: sei connesso a Internet?",
- "Vérifier à chaque ouverture": "Controlla a ogni apertura"
+ "Vérifier à chaque ouverture": "Controlla a ogni apertura",
+ "Avec ses enfants": "Con i figli",
+ "Avec ses parents": "Con i genitori",
+ "Générations vers les ancêtres": "Generazioni verso l'alto (antenati)",
+ "Générations vers les descendants": "Generazioni verso il basso (discendenti)",
+ "Jusqu'aux arrière-petits-enfants": "Fino ai pronipoti",
+ "Jusqu'aux petits-enfants": "Fino ai nipoti",
+ "La personne seule": "Solo la persona",
+ "{0} générations, la personne comprise": "{0} generazioni, persona inclusa"
 }

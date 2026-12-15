@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { addOverlay, openModal, rootId, select, selected, setRoot, settingsVer, store, version, view, panelOpen } from '../state';
 import { TreeRenderer, readTheme } from '../views/canvas';
 import { familyLayout, pedigreeLayout, descendantsLayout, CW, CH } from '../views/layout';
-import { settings, updateSettings, displayName } from '../model/settings';
+import { settings, updateSettings, displayName, levelsBeyond } from '../model/settings';
 import { Icon } from './icons';
 import { Avatar, Check } from './common';
 import { parentFamily } from '../model/relations';
@@ -48,7 +48,7 @@ export function TreeView() {
   const layout = useMemo(() => {
     const d = s.data;
     if (!root || !d.persons.has(root)) return null;
-    const inf = (n: number) => (n <= 0 ? Infinity : n);
+    const inf = levelsBeyond;
     if (mode === 'pedigree') return pedigreeLayout(d, root, inf(st.pedigreeGens), st.showPlaceholders);
     if (mode === 'descendants') return descendantsLayout(d, root, inf(st.genDown));
     return familyLayout(d, root, { up: inf(st.genUp), down: inf(st.genDown), siblings: st.showSiblings, ancestorSiblings: st.ancestorSibGens < 0 ? Infinity : st.ancestorSibGens, collateral: st.collateralDepth, cousins: st.cousinDepth, placeholders: st.showPlaceholders });
@@ -136,11 +136,13 @@ export function TreeView() {
   );
 }
 
-function Slider({ label, value, max, onChange, min = 1, all = true }: { label: string; value: number; max: number; min?: number; all?: boolean; onChange: (n: number) => void }) {
+function Slider({ label, value, max, onChange, min = 1, all = true, hint }: { label: string; value: number; max: number; min?: number; all?: boolean; hint?: (n: number) => string; onChange: (n: number) => void }) {
   const isAll = all && value <= 0;
+  const h = hint && !isAll ? hint(value) : '';
   return (
     <div style={{ marginBottom: 14 }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 4 }}><span class="lbl">{label}</span><b style={{ fontVariantNumeric: 'tabular-nums' }}>{isAll ? tr('Toutes') : value === 0 ? tr('Aucune') : value}</b></div>
+      {h && <div style={{ fontSize: 12, color: 'var(--text-2)', marginTop: -2, marginBottom: 4 }}>{h}</div>}
       <div class="range-row">
         <input type="range" min={min} max={all ? max + 1 : max} value={isAll ? max + 1 : value} onInput={(e) => { const n = +(e.target as HTMLInputElement).value; onChange(all && n > max ? 0 : n); }} />
       </div>
@@ -148,6 +150,10 @@ function Slider({ label, value, max, onChange, min = 1, all = true }: { label: s
     </div>
   );
 }
+
+/** What a generation count shows, the person included (1 = the person alone). */
+const upHint = (n: number) => n === 1 ? tr('La personne seule') : n === 2 ? tr('Avec ses parents') : n === 3 ? tr('Jusqu\'aux grands-parents') : n === 4 ? tr('Jusqu\'aux arrière-grands-parents') : tr('{0} générations, la personne comprise', n);
+const downHint = (n: number) => n === 1 ? tr('La personne seule') : n === 2 ? tr('Avec ses enfants') : n === 3 ? tr('Jusqu\'aux petits-enfants') : n === 4 ? tr('Jusqu\'aux arrière-petits-enfants') : tr('{0} générations, la personne comprise', n);
 
 function GenPopover({ mode, onClose }: { mode: string; onClose: () => void }) {
   const st = settings();
@@ -161,8 +167,8 @@ function GenPopover({ mode, onClose }: { mode: string; onClose: () => void }) {
   return (
     <div class="popover" ref={ref} style={{ position: 'absolute', right: 0, top: 'calc(100% + 8px)', width: 300 }}>
       {mode === 'family' && <>
-        <Slider label={tr('Générations d\'ancêtres')} value={st.genUp} max={20} onChange={(n) => updateSettings({ genUp: n })} />
-        <Slider label={tr('Générations de descendants')} value={st.genDown} max={20} onChange={(n) => updateSettings({ genDown: n })} />
+        <Slider label={tr('Générations vers les ancêtres')} hint={upHint} value={st.genUp} max={20} onChange={(n) => updateSettings({ genUp: n })} />
+        <Slider label={tr('Générations vers les descendants')} hint={downHint} value={st.genDown} max={20} onChange={(n) => updateSettings({ genDown: n })} />
         <Check checked={st.showSiblings} onChange={(v) => updateSettings({ showSiblings: v })}>{tr('Frères et sœurs')}</Check>
         <div class="field" style={{ marginTop: 8 }}>
           <label>{tr('Frères et sœurs des ancêtres')}</label>
@@ -176,8 +182,8 @@ function GenPopover({ mode, onClose }: { mode: string; onClose: () => void }) {
           <Slider label={tr('Cousins (générations)')} value={st.cousinDepth} min={0} max={4} all={false} onChange={(n) => updateSettings({ cousinDepth: n })} />
         </div>
       </>}
-      {mode === 'pedigree' && <Slider label={tr('Générations')} value={st.pedigreeGens} min={2} max={30} onChange={(n) => updateSettings({ pedigreeGens: n })} />}
-      {mode === 'descendants' && <Slider label={tr('Générations')} value={st.genDown} max={20} onChange={(n) => updateSettings({ genDown: n })} />}
+      {mode === 'pedigree' && <Slider label={tr('Générations')} hint={upHint} value={st.pedigreeGens} min={2} max={30} onChange={(n) => updateSettings({ pedigreeGens: n })} />}
+      {mode === 'descendants' && <Slider label={tr('Générations')} hint={downHint} value={st.genDown} max={20} onChange={(n) => updateSettings({ genDown: n })} />}
       <Check checked={st.showPlaceholders} onChange={(v) => updateSettings({ showPlaceholders: v })}>{tr('Fiches « Ajouter le père / la mère »')}</Check>
     </div>
   );
@@ -260,7 +266,7 @@ export function FanView() {
     rr.mode = st.fanColor;
     const key = `${st.fanGens}|${st.fanFull}`;
     const changed = lastRoot.current !== root || lastGens.current !== key;
-    rr.set(s.data, root, st.fanGens, st.fanFull, changed);
+    rr.set(s.data, root, st.fanGens - 1, st.fanFull, changed);
     if (changed) rr.fit();
     lastRoot.current = root; lastGens.current = key;
   }, [v, sv, root]);
@@ -273,7 +279,7 @@ export function FanView() {
         <div class="grow" />
         <span class="lbl">{tr('Générations')}</span>
         <select class="select" style={{ width: 80, height: 32 }} value={st.fanGens} onChange={(e) => updateSettings({ fanGens: +(e.target as HTMLSelectElement).value })}>
-          {Array.from({ length: 11 }, (_, i) => i + 2).map((n) => <option value={n}>{n}</option>)}
+          {Array.from({ length: 11 }, (_, i) => i + 3).map((n) => <option value={n}>{n}</option>)}
         </select>
         <select class="select" style={{ width: 190, height: 32 }} value={st.fanColor} onChange={(e) => updateSettings({ fanColor: (e.target as HTMLSelectElement).value as any })}>
           <option value="branch">{tr('Couleur par branche')}</option><option value="sex">{tr('Couleur par sexe')}</option><option value="mono">{tr('Monochrome')}</option>

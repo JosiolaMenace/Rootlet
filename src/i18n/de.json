@@ -805,5 +805,13 @@
  "Téléchargement… {0} %": "Download… {0} %",
  "Télécharger la nouvelle version": "Neue Version herunterladen",
  "Vérification impossible : êtes-vous connecté à Internet ?": "Prüfung nicht möglich: Sind Sie mit dem Internet verbunden?",
- "Vérifier à chaque ouverture": "Bei jedem Öffnen prüfen"
+ "Vérifier à chaque ouverture": "Bei jedem Öffnen prüfen",
+ "Avec ses enfants": "Mit den Kindern",
+ "Avec ses parents": "Mit den Eltern",
+ "Générations vers les ancêtres": "Generationen nach oben (Vorfahren)",
+ "Générations vers les descendants": "Generationen nach unten (Nachkommen)",
+ "Jusqu'aux arrière-petits-enfants": "Bis zu den Urenkeln",
+ "Jusqu'aux petits-enfants": "Bis zu den Enkeln",
+ "La personne seule": "Nur die Person",
+ "{0} générations, la personne comprise": "{0} Generationen, die Person eingeschlossen"
 }
